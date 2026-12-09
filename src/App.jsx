@@ -5,6 +5,7 @@ const loadFeatures = () => import('./lib/motionFeatures').then((mod) => mod.defa
 import { Cursor, Footer, Intro, Nav, useTheme } from './components/Chrome'
 import { RouterProvider, useNav } from './lib/router'
 import { Home } from './pages/Home'
+import { SafeSection } from './components/SafeSection'
 import { lazy, Suspense } from 'react'
 // Story pages download only when someone opens one.
 const StoryPage = lazy(() => import('./pages/Story').then((m) => ({ default: m.StoryPage })))
@@ -16,7 +17,9 @@ function Pages() {
     <main key={key}>
       {route.page === 'story' ? (
         <Suspense fallback={<div className="h-svh bg-[#131212]" />}>
-          <StoryPage slug={route.slug} />
+          <SafeSection>
+            <StoryPage slug={route.slug} />
+          </SafeSection>
         </Suspense>
       ) : (
         <Home />
@@ -25,8 +28,16 @@ function Pages() {
   )
 }
 // Fetch the on-demand parts quietly once the page is idle, so opening a story or viewer is instant.
-const prefetch = () => { import('./pages/Story'); import('./components/CategoryLibrary'); import('./components/Enquiry'); import('./lib/motionFeatures') }
-if (typeof window !== 'undefined') window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(prefetch, { timeout: 4000 }) : setTimeout(prefetch, 2500)))
+const prefetch = () => {
+  import('./pages/Story')
+  import('./components/CategoryLibrary')
+  import('./components/Enquiry')
+  import('./lib/motionFeatures')
+}
+if (typeof window !== 'undefined')
+  window.addEventListener('load', () =>
+    'requestIdleCallback' in window ? requestIdleCallback(prefetch, { timeout: 4000 }) : setTimeout(prefetch, 2500),
+  )
 export default function App() {
   useTheme() // apply the saved theme on first paint
   const reduce = useReducedMotion()

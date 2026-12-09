@@ -35,8 +35,16 @@ function layout(vw, vh) {
 function buildTimeline(L) {
   const DIP = L.S * 0.7 // camera pulls back slightly while travelling between tiles
   const off = (i) => ({ x: ((i % 3) - 1) * (L.cw + L.gap), y: (Math.floor(i / 3) - 1) * (L.ch + L.gap) })
-  const t = [0], x = [0], y = [0], s = [1]
-  const push = (u, ox, oy, sc) => { t.push(u); x.push(-ox * sc); y.push(L.shiftY - oy * sc); s.push(sc) }
+  const t = [0],
+    x = [0],
+    y = [0],
+    s = [1]
+  const push = (u, ox, oy, sc) => {
+    t.push(u)
+    x.push(-ox * sc)
+    y.push(L.shiftY - oy * sc)
+    s.push(sc)
+  }
   ORDER.forEach((tile, k) => {
     const o = off(tile)
     push(holdStart(k), o.x, o.y, L.S)
@@ -47,21 +55,31 @@ function buildTimeline(L) {
       push(holdStart(k) + SEG * (HOLD + (1 - HOLD) / 2), (o.x + n.x) / 2, (o.y + n.y) / 2, DIP)
     }
   })
-  t.push(TOTAL); x.push(0); y.push(0); s.push(1)
+  t.push(TOTAL)
+  x.push(0)
+  y.push(0)
+  s.push(1)
   return { t, x, y, s }
 }
 const lerpAt = (u, t, v) => {
   if (u <= t[0]) return v[0]
-  for (let i = 1; i < t.length; i++) if (u <= t[i]) return v[i - 1] + ((u - t[i - 1]) / (t[i] - t[i - 1])) * (v[i] - v[i - 1])
+  for (let i = 1; i < t.length; i++)
+    if (u <= t[i]) return v[i - 1] + ((u - t[i - 1]) / (t[i] - t[i - 1])) * (v[i] - v[i - 1])
   return v[v.length - 1]
 }
 function useWindowSize() {
   const [size, setSize] = useState(() => ({ vw: window.innerWidth, vh: window.innerHeight }))
   useEffect(() => {
     let raf = 0
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setSize({ vw: window.innerWidth, vh: window.innerHeight })) }
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => setSize({ vw: window.innerWidth, vh: window.innerHeight }))
+    }
     window.addEventListener('resize', on)
-    return () => { window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+    return () => {
+      window.removeEventListener('resize', on)
+      cancelAnimationFrame(raf)
+    }
   }, [])
   return size
 }
@@ -120,6 +138,8 @@ export function HeroGrid() {
   // While the camera rests on a collection, its photos also advance on their own (scrolling still moves them too).
   const [shownPhoto, setShownPhoto] = useState(0)
   useEffect(() => setShownPhoto(pos.photo), [pos.tile, pos.photo])
+  const activeCount = pos.tile >= 0 ? categories[pos.tile].photos.length : 1
+  const safePhoto = shownPhoto % activeCount
   useEffect(() => {
     if (pos.tile < 0) return
     const n = categories[pos.tile].photos.length
@@ -160,7 +180,7 @@ export function HeroGrid() {
               cat={c}
               index={i}
               live={pos.tile === i}
-              photo={pos.tile === i ? shownPhoto : 0}
+              photo={pos.tile === i ? safePhoto : 0}
               hovered={hovered === i}
               dimmed={hovered !== null && hovered !== i}
               labelOpacity={labelOpacity}
@@ -246,14 +266,14 @@ export function HeroGrid() {
                   </AnimatePresence>
                   <div
                     className="flex items-center gap-2"
-                    aria-label={`Photo ${shownPhoto + 1} of ${active.photos.length}`}
+                    aria-label={`Photo ${safePhoto + 1} of ${active.photos.length}`}
                   >
                     {active.photos.map((_, i) => (
                       <span key={i} className="h-px w-10 overflow-hidden bg-[#F6F2EC]/30">
                         <m.span
                           className="block h-full bg-[#F6F2EC]"
                           initial={false}
-                          animate={{ scaleX: i <= shownPhoto ? 1 : 0 }}
+                          animate={{ scaleX: i <= safePhoto ? 1 : 0 }}
                           style={{ originX: 0 }}
                           transition={{ duration: 0.5, ease }}
                         />
@@ -324,7 +344,9 @@ function Tile({ cat, index, live, photo, hovered, dimmed, labelOpacity, onEnter,
     const id = setInterval(() => setCycle((c) => (c + 1) % cat.photos.length), 900)
     return () => clearInterval(id)
   }, [hovered, cat.photos.length])
-  const shown = live ? photo : hovered ? cycle : 0
+  const n = cat.photos.length
+  // Always a valid photo of THIS collection (fast scrolling can hand over a number from another one).
+  const shown = (((live ? photo : hovered ? cycle : 0) % n) + n) % n
   return (
     <button
       type="button"
@@ -367,7 +389,12 @@ function Tile({ cat, index, live, photo, hovered, dimmed, labelOpacity, onEnter,
             className="absolute inset-0 h-full w-full scale-110 object-cover"
           />
           {/* In the grid: the photo fills the tile, with a soft border of its own colours. */}
-          <div className={cn('absolute inset-[2.5%] overflow-hidden transition-opacity duration-700', live ? 'opacity-0' : 'opacity-100')}>
+          <div
+            className={cn(
+              'absolute inset-[2.5%] overflow-hidden transition-opacity duration-700',
+              live ? 'opacity-0' : 'opacity-100',
+            )}
+          >
             <m.img
               src={sized(cat.photos[shown], 'sm')}
               fetchPriority={index < 6 ? 'high' : 'auto'}

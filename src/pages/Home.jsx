@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+import { SafeSection } from '../components/SafeSection'
 import { WhenNear } from '../components/ui'
 import { Films } from '../components/Films'
 // The enquiry form (and its validation libraries) loads separately.
@@ -19,18 +20,42 @@ import {
 export function Home() {
   return (
     <>
-      <HeroGrid />
-      <Marquee />
-      <Philosophy />
-      <FeaturedStories />
-      <Moments />
-      <Films />
-      <Experience />
-      <Services />
-      <About />
-      <Testimonials />
-      <Journal />
-      <BigLine />
+      <SafeSection minHeight={'100svh'}>
+        <HeroGrid />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Marquee />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Philosophy />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <FeaturedStories />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Moments />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Films />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Experience />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Services />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <About />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Testimonials />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <Journal />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <BigLine />
+      </SafeSection>
       <WhenNear id="enquire" className="bg-bg2" minHeight={900}>
         <Enquiry />
       </WhenNear>
