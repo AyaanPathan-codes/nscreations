@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Theme tokens. Light: Summer Sage · Dark: Charcoal & Blush */
+:root, [data-theme="light"] {
+  --bg: #F1F0E2; --bg2: #E6E8D2; --ink: #2F3329; --muted: #545A47; --accent: #7C826B;
+  --line: rgba(47, 51, 41, .16); --btn: #2F3329; --btn-ink: #F1F0E2; --soft: #C2CBB2;
+}
+[data-theme="dark"] {
+  --bg: #1F1A19; --bg2: #2A2322; --ink: #E8E2DC; --muted: #BEA79C; --accent: #CF9F9B;
+  --line: rgba(214, 210, 206, .16); --btn: #DBBCA4; --btn-ink: #1F1A19; --soft: #A77F74;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-soft: var(--soft);
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font-family: var(--font-sans); font-weight: 300; font-size: 16px; line-height: 1.65; background: var(--bg); color: var(--ink); overflow-x: clip; transition: background-color .6s ease, color .6s ease; }
+  h1, h2, h3, .serif { font-family: var(--font-serif); font-weight: 400; }
+  ::selection { background: var(--accent); color: var(--bg); }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  img { display: block; }
+}
+
+@layer components {
+  .wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 56px); }
+  .label { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
+  .link { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
+  .link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+  .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; font: inherit; font-size: 16px; color: var(--ink); outline: none; transition: border-color .3s; }
+  .field:focus { border-bottom-color: var(--ink); }
+  .noscroll::-webkit-scrollbar { display: none; }
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

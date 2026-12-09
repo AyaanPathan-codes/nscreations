@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+
+# Originals stay on this computer only (too large for GitHub; the site uses the web copies in public/media)
+photos/
+ref/
