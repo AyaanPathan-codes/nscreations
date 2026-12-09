@@ -8,7 +8,10 @@ import { cn, ease, sized } from '../lib/utils'
 import { lazy, Suspense } from 'react'
 const CategoryLibrary = lazy(() => import('./CategoryLibrary').then((m) => ({ default: m.CategoryLibrary })))
 /** Phones and tablets (no mouse): photos change only with scrolling, never on a timer. */
-const TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none), (pointer: coarse)').matches
+const TOUCH =
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(hover: none), (pointer: coarse)').matches ||
+    (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches))
 /* Scroll timeline, in "screens" of scrolling. */
 const ORDER = [0, 1, 2, 5, 4, 3, 6, 7, 8] // snake path through the grid
 const INTRO = 1,
@@ -186,7 +189,7 @@ export function HeroGrid() {
               hovered={hovered === i}
               dimmed={hovered !== null && hovered !== i}
               labelOpacity={labelOpacity}
-              onEnter={() => atTop && setHovered(i)}
+              onEnter={() => atTop && !TOUCH && setHovered(i)}
               onLeave={() => setHovered((h) => (h === i ? null : h))}
               onOpen={() => setLibrary(i)}
             />
@@ -357,7 +360,7 @@ function Tile({ cat, index, live, photo, hovered, dimmed, labelOpacity, onEnter,
   return (
     <button
       type="button"
-      onPointerEnter={onEnter}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onEnter()}
       onPointerLeave={onLeave}
       onFocus={onEnter}
       onBlur={onLeave}
