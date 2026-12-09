@@ -7,10 +7,12 @@ import { useNav } from '../lib/router'
 import { cn, ease, sized } from '../lib/utils'
 import { lazy, Suspense } from 'react'
 const CategoryLibrary = lazy(() => import('./CategoryLibrary').then((m) => ({ default: m.CategoryLibrary })))
+/** Phones and tablets (no mouse): photos change only with scrolling, never on a timer. */
+const TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none), (pointer: coarse)').matches
 /* Scroll timeline, in "screens" of scrolling. */
 const ORDER = [0, 1, 2, 5, 4, 3, 6, 7, 8] // snake path through the grid
 const INTRO = 1,
-  SEG = 0.6, // shorter scroll per collection
+  SEG = TOUCH ? 1.1 : 0.6, // phones get more scroll per collection, so each photo has its own swipe
   HOLD = 0.62,
   OUTRO = 0.9
 const TOTAL = INTRO + (ORDER.length - 1) * SEG + SEG * HOLD + OUTRO
@@ -141,7 +143,7 @@ export function HeroGrid() {
   const activeCount = pos.tile >= 0 ? categories[pos.tile].photos.length : 1
   const safePhoto = shownPhoto % activeCount
   useEffect(() => {
-    if (pos.tile < 0) return
+    if (pos.tile < 0 || TOUCH) return // no timer on touch screens
     const n = categories[pos.tile].photos.length
     const id = setInterval(() => setShownPhoto((p) => (p + 1) % n), 1300)
     return () => clearInterval(id)
@@ -279,6 +281,11 @@ export function HeroGrid() {
                         />
                       </span>
                     ))}
+                    {TOUCH && (
+                      <span className="label ml-2 text-[10px] text-[#F6F2EC]/85">
+                        Photo {safePhoto + 1} of {active.photos.length} · scroll for more
+                      </span>
+                    )}
                   </div>
                   <button
                     type="button"
