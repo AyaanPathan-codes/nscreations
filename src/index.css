@@ -25,7 +25,8 @@
 }
 
 @layer base {
-  html { background: var(--bg); color: var(--ink); }
+  /* overflow-x: clip on html too: nothing can make phones scroll sideways (clip, unlike hidden, keeps sticky working) */
+  html { background: var(--bg); color: var(--ink); overflow-x: clip; }
   body { margin: 0; font-family: var(--font-sans); font-weight: 300; font-size: 16px; line-height: 1.65; background: var(--bg); color: var(--ink); overflow-x: clip; transition: background-color .6s ease, color .6s ease; }
   h1, h2, h3, .serif { font-family: var(--font-serif); font-weight: 400; }
   ::selection { background: var(--accent); color: var(--bg); }

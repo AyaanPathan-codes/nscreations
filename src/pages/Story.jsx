@@ -139,8 +139,9 @@ export function Lightbox({ images, index, onIndex, title }) {
   const lenis = useLenis()
   const [dir, setDir] = useState(1)
   useEffect(() => {
-    if (index !== null) lenis?.stop()
-    else lenis?.start()
+    if (index === null) return
+    lenis?.stop()
+    return () => lenis?.start()
   }, [index, lenis])
   const go = (d) => {
     if (index === null) return

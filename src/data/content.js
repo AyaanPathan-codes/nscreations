@@ -7,15 +7,15 @@ const p = (id) => media(`photos/${id}-lg.webp`)
 export const studio = {
   name: 'NS Creations',
   logo: media('brand/logo.webp'),
-  introLogo: media('brand/logo-intro.webp'), // gold-on-black logo for the opening screen
+  introLogo: media('brand/logo-intro.png'), // gold-on-black logo for the opening screen
   statement: 'Wedding photography and films for couples who care how their story is told.',
-  email: 'hello@nscreations.example', // replace with the studio's email
+  email: 'info@nscreations.in', // replace with the studio's email
   phone: '+91 91755 22229',
   whatsappNumber: '+91 98600 92229',
   whatsapp: 'https://wa.me/919860092229?text=' + encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
   // Enquiries are emailed here (via FormSubmit). Leave empty until the studio's Gmail is ready;
   // until then the form hands the details over to WhatsApp instead.
-  enquiryEmail: '',
+  enquiryEmail: 'info@nscreations.in',
   address: 'Vijapur Rd, Ratandeep Housing Society, Solapur, Maharashtra 413003',
   googleReviews: 'https://www.google.com/search?q=ns+creation+solapur',
   rating: '5.0',
@@ -156,6 +156,15 @@ export const experience = [
   },
 ]
 // Only list services the studio actually offers.
+/*
+ * Photos for "The moments in between" carousel.
+ * Leave it empty to show two photos from every collection (the default).
+ * To use your own: put the photo in the photos folder, run scripts/make-photos.py, then list it here
+ * by number, e.g. [p(3421), p(4788), p(7001)]. Any number of photos works.
+ * Clicking a photo that is also in a collection opens that collection; any other photo opens full screen.
+ */
+export const moments = []
+
 export const services = [
   {
     title: 'Wedding Photography',
@@ -172,16 +181,11 @@ export const services = [
     text: 'Cinematic films that keep the voices, music and movement of the day.',
     image: media('films/kedar-shivani-poster.webp'),
   },
-  {
-    title: 'Fine Art Albums',
-    text: 'Heirloom albums, designed by hand and bound in archival materials.',
-    image: p(5268),
-  },
-  {
-    title: 'Drone Photography & Films',
-    text: 'Aerial views of the venue, the baraat and the whole celebration from above, flown safely and woven into your photos and film.',
-    image: media('photos/drone-lg.webp'),
-  },
+  { 
+    title: 'Product Photography',
+    text: 'Beautiful product photography for your business.',
+    image: p(7040),
+  } 
 ]
 // Real Google reviews of NS Creation, Solapur (all 5 stars). Copied from Google, December 2026.
 export const testimonials = [

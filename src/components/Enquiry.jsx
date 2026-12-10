@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MessageCircle } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { studio } from '../data/content'
+import { services, studio } from '../data/content'
+import { onServicePicked } from '../lib/enquiry'
 import { ease } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 /* ── Enquiry ───────────────────────────────────────────── */
@@ -15,6 +16,7 @@ const schema = z.object({
   date: z.string().min(1, 'Please add your wedding date'),
   location: z.string().trim().min(2, 'Where will you celebrate?'),
   type: z.string(),
+  service: z.string(),
   message: z.string().trim().optional(),
 })
 function F({ id, label, children, err, wide }) {
@@ -46,8 +48,11 @@ export default function Enquiry() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { type: 'Wedding' } })
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { type: 'Wedding', service: '' } })
+  // Clicking a service in "What we make for you" fills it in here.
+  useEffect(() => onServicePicked((s) => setValue('service', s)), [setValue])
   const onSubmit = async (v) => {
     const text = [
       'Hi NS Creations, I would like to enquire about my wedding.',
@@ -57,6 +62,7 @@ export default function Enquiry() {
       `Date: ${v.date}`,
       `Location: ${v.location}`,
       `Celebration: ${v.type}`,
+      v.service && `Interested in: ${v.service}`,
       v.message && `Message: ${v.message}`,
     ].filter(Boolean).join('\n')
     setWaLink(`https://wa.me/${studio.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`)
@@ -71,7 +77,7 @@ export default function Enquiry() {
             _template: 'table',
             _replyto: v.email,
             Names: v.name, Email: v.email, Phone: v.phone || '-', 'Wedding date': v.date,
-            Location: v.location, Celebration: v.type, Message: v.message || '-',
+            Location: v.location, Celebration: v.type, 'Interested in': v.service || 'Not sure yet', Message: v.message || '-',
           }),
         })
         if (res.ok) return setSent('email')
@@ -157,6 +163,18 @@ export default function Enquiry() {
                     {['Wedding', 'Destination wedding', 'Pre-wedding', 'Engagement', 'Elopement'].map((o) => (
                       <option key={o} className="bg-bg">
                         {o}
+                      </option>
+                    ))}
+                  </select>
+                </F>
+                <F id="f-service" label="Service you're interested in" wide>
+                  <select id="f-service" className="field cursor-pointer appearance-none" {...register('service')}>
+                    <option value="" className="bg-bg">
+                      Not sure yet
+                    </option>
+                    {services.map((s) => (
+                      <option key={s.title} className="bg-bg">
+                        {s.title}
                       </option>
                     ))}
                   </select>

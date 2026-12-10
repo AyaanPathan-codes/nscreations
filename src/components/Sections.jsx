@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { AnimatePresence, m, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { categories, experience, images, journal, services, stories, studio, testimonials } from '../data/content'
+import { pickService } from '../lib/enquiry'
 import { useNav } from '../lib/router'
 import { cn, ease, sized } from '../lib/utils'
 import { Eyebrow, MaskText, Photo, Reveal } from './ui'
@@ -127,67 +128,25 @@ export function FeaturedStories() {
     </section>
   )
 }
-/* ── Moments: pinned horizontal scroll ─────────────────── */
-export function Moments() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-72%'])
-  const pics = categories.flatMap((c) => c.photos.slice(1, 2).map((p) => ({ p, c: c.name })))
-  const sizes = [
-    'h-[62vh] w-[44vh]',
-    'h-[42vh] w-[34vh] self-end',
-    'h-[56vh] w-[80vh]',
-    'h-[38vh] w-[30vh] self-start',
-    'h-[60vh] w-[46vh]',
-    'h-[46vh] w-[70vh] self-end',
-    'h-[52vh] w-[40vh]',
-    'h-[40vh] w-[56vh] self-start',
-    'h-[58vh] w-[44vh]',
-  ]
-  return (
-    <section ref={ref} className="relative h-[320vh]" aria-label="The moments in between">
-      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
-        <div className="wrap mb-10 flex w-full flex-wrap items-end justify-between gap-6">
-          <MaskText
-            className="text-[clamp(40px,5.5vw,84px)] leading-none"
-            lines={['The moments', <em key="e">in between.</em>]}
-          />
-          <p className="max-w-xs text-muted">The glances, the hands, the quiet before the noise.</p>
-        </div>
-        <m.div style={{ x }} className="flex h-[64vh] w-max items-center gap-8 pl-[clamp(20px,4vw,56px)]">
-          {pics.map(({ p, c }, i) => (
-            <figure
-              key={p}
-              className={cn('relative m-0 shrink-0 overflow-hidden', sizes[i % sizes.length])}
-              data-cursor="View"
-            >
-              <img
-                src={sized(p, 'sm')}
-                alt={c}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-              <figcaption className="label absolute bottom-3 left-3 text-[#F6F2EC] drop-shadow">{c}</figcaption>
-            </figure>
-          ))}
-          <p className="serif w-[60vh] shrink-0 pr-[10vw] text-[clamp(28px,3vw,44px)] italic leading-tight">
-            Every frame, a feeling you&apos;ll know again.
-          </p>
-        </m.div>
-      </div>
-    </section>
-  )
-}
+/* ── Moments: curved carousel (see Moments.jsx) ─────── */
+export { Moments } from './Moments'
 /* ── Experience: cards fan out on scroll ───────────────── */
 export function Experience() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
-  const fan = [
-    { r: -10, x: -62, y: 40, src: images.experience[0] },
-    { r: 8, x: 38, y: 56, src: images.experience[1] },
-    { r: -1, x: -12, y: 0, src: images.experience[2] },
-  ]
+  const narrow = useNarrow()
+  // Phones: a tighter, centred fan that stays inside the screen (the wide one pushed the page sideways).
+  const fan = narrow
+    ? [
+        { r: -8, x: -86, y: 34, src: images.experience[0] },
+        { r: 7, x: -14, y: 48, src: images.experience[1] },
+        { r: -1, x: -50, y: 0, src: images.experience[2] },
+      ]
+    : [
+        { r: -10, x: -62, y: 40, src: images.experience[0] },
+        { r: 8, x: 38, y: 56, src: images.experience[1] },
+        { r: -1, x: -12, y: 0, src: images.experience[2] },
+      ]
   return (
     <section id="experience" className="py-[clamp(96px,12vw,180px)]">
       <div className="wrap grid grid-cols-1 gap-16 md:grid-cols-12">
@@ -197,9 +156,9 @@ export function Experience() {
             className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
             lines={['Working with us,', <em key="a">from first word</em>, <em key="b">to final page.</em>]}
           />
-          <div ref={ref} className="relative mt-16 h-[min(620px,120vw)]">
+          <div ref={ref} className="relative mt-12 h-[90vw] md:mt-16 md:h-[min(620px,120vw)]">
             {fan.map((c, i) => (
-              <FanCard key={c.src} {...c} i={i} progress={scrollYProgress} />
+              <FanCard key={c.src} {...c} i={i} progress={scrollYProgress} narrow={narrow} />
             ))}
           </div>
         </div>
@@ -222,7 +181,19 @@ export function Experience() {
     </section>
   )
 }
-function FanCard({ r, x, y, src, i, progress }) {
+/** True on phone-width screens (below Tailwind's md breakpoint). */
+function useNarrow() {
+  const q = '(max-width: 767px)'
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+function FanCard({ r, x, y, src, i, progress, narrow }) {
   const rot = useTransform(progress, [0.2, 1], [0, r])
   const tx = useTransform(progress, [0.2, 1], ['-50%', `${x}%`])
   const ty = useTransform(progress, [0.2, 1], [24, y])
@@ -233,7 +204,10 @@ function FanCard({ r, x, y, src, i, progress }) {
       loading="lazy"
       decoding="async"
       style={{ rotate: rot, x: tx, y: ty, zIndex: i }}
-      className="absolute left-1/2 top-0 aspect-[3/4] w-[58%] object-cover shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]"
+      className={cn(
+        'absolute left-1/2 top-0 aspect-[3/4] object-cover shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]',
+        narrow ? 'w-[50%]' : 'w-[58%]',
+      )}
     />
   )
 }
@@ -281,7 +255,11 @@ export function Services() {
               key={s.title}
               type="button"
               onPointerEnter={() => setActive(i)}
-              onClick={() => goHome('enquire')}
+              onClick={() => {
+                pickService(s.title)
+                goHome('enquire')
+              }}
+              aria-label={`Enquire about ${s.title}`}
               className="group grid w-full grid-cols-1 items-baseline gap-2 border-b border-line py-10 text-left md:grid-cols-12 md:gap-6"
             >
               <span className="label text-muted md:col-span-1">{String(i + 1).padStart(2, '0')}</span>
@@ -295,11 +273,19 @@ export function Services() {
               </span>
               <span
                 className={cn(
-                  'text-muted transition-opacity duration-500 md:col-span-5',
+                  'flex flex-col text-muted transition-opacity duration-500 md:col-span-5',
                   active !== null && active !== i && 'md:opacity-40',
                 )}
               >
                 {s.text}
+                <span className="label mt-4 flex items-center gap-2 text-ink">
+                  Enquire
+                  <ArrowUpRight
+                    size={14}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </span>
               </span>
             </button>
           ))}

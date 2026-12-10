@@ -131,8 +131,9 @@ function FilmCard({ film, big, onOpen }) {
 function FilmPlayer({ film, onClose }) {
   const lenis = useLenis()
   useEffect(() => {
-    if (film) lenis?.stop()
-    else lenis?.start()
+    if (!film) return
+    lenis?.stop()
+    return () => lenis?.start()
   }, [film, lenis])
   return (
     <Dialog.Root open={!!film} onOpenChange={(o) => !o && onClose()}>

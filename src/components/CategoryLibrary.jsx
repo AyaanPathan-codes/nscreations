@@ -6,12 +6,16 @@ import { useEffect, useRef, useState } from 'react'
 import { categories } from '../data/content'
 import { ease } from '../lib/utils'
 /** Full-screen collection viewer: a native snap-scroller of every photo in one category. */
-export function CategoryLibrary({ index, onIndex }) {
+/** start: which photo to show first (0 = the first one). */
+export function CategoryLibrary({ index, onIndex, start = 0 }) {
   const lenis = useLenis()
   const open = index !== null
+  // Pause page scrolling while the viewer is open, and always hand it back afterwards
+  // (also if the viewer is removed from the page while still open).
   useEffect(() => {
-    if (open) lenis?.stop()
-    else lenis?.start()
+    if (!open) return
+    lenis?.stop()
+    return () => lenis?.start()
   }, [open, lenis])
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onIndex(null)}>
@@ -27,7 +31,7 @@ export function CategoryLibrary({ index, onIndex }) {
                 exit={{ clipPath: 'inset(0 0 100% 0)' }}
                 transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
               >
-                <Library index={index} onIndex={onIndex} />
+                <Library index={index} onIndex={onIndex} start={start} />
               </m.div>
             </Dialog.Content>
           </Dialog.Portal>
@@ -36,14 +40,31 @@ export function CategoryLibrary({ index, onIndex }) {
     </Dialog.Root>
   )
 }
-function Library({ index, onIndex }) {
+function Library({ index, onIndex, start }) {
   const cat = categories[index]
   const track = useRef(null)
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(start)
+  const pending = useRef(start) // photo still waiting to be centred (it needs its width, so after it loads)
+  const centre = (i) => {
+    const el = track.current
+    const c = el?.children[i]
+    if (el && c) el.scrollLeft = c.offsetLeft + c.offsetWidth / 2 - el.clientWidth / 2
+  }
   useEffect(() => {
-    setCurrent(0)
-    track.current?.scrollTo({ left: 0 })
-  }, [index])
+    setCurrent(start)
+    pending.current = start
+    if (start === 0) track.current?.scrollTo({ left: 0 })
+    else if (track.current?.children[start]?.querySelector('img')?.complete) {
+      centre(start)
+      pending.current = 0
+    }
+  }, [index, start])
+  const onImgLoad = (i) => {
+    if (pending.current && pending.current === i) {
+      centre(i)
+      pending.current = 0
+    }
+  }
   const go = (i) => {
     const n = Math.max(0, Math.min(cat.photos.length - 1, i))
     track.current?.children[n]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
@@ -124,6 +145,7 @@ function Library({ index, onIndex }) {
             <img
               src={src}
               alt={`${cat.name}, photo ${i + 1}`}
+              onLoad={() => onImgLoad(i)}
               className="h-[min(58vh,70vw)] w-auto max-w-[84vw] object-cover"
             />
             <figcaption className="label mt-3 text-muted">{String(i + 1).padStart(2, '0')}</figcaption>
