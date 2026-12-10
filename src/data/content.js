@@ -7,7 +7,7 @@ const p = (id) => media(`photos/${id}-lg.webp`)
 export const studio = {
   name: 'NS Creations',
   logo: media('brand/logo.webp'),
-  introLogo: media('brand/logo-intro.png'), // gold-on-black logo for the opening screen
+  introLogo: media('brand/logo-intro.webp'), // opening screen logo, baked onto the intro's #131212 background (made from logo-intro.png)
   statement: 'Wedding photography and films for couples who care how their story is told.',
   email: 'info@nscreations.in', // replace with the studio's email
   phone: '+91 91755 22229',

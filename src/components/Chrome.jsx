@@ -192,7 +192,7 @@ export function Intro() {
             initial={{ scale: 1 }}
             animate={{ scale: 1.03 }}
             transition={{ duration: 1.6, ease }}
-            className="h-[min(62vh,420px)] w-auto [mask-image:radial-gradient(ellipse_70%_70%_at_center,#000_62%,transparent_100%)]"
+            className="h-auto w-[min(84vw,calc(min(62vh,420px)*910/840))] [mask-image:radial-gradient(ellipse_70%_70%_at_center,#000_62%,transparent_100%)]"
           />
         </m.div>
       )}
