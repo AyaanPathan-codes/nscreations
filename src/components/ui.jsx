@@ -39,33 +39,37 @@ export function MaskText({ lines, className, as = 'h2' }) {
     </Tag>
   )
 }
-/** Photo that unveils upward, then drifts slightly as the page scrolls (parallax). */
+/**
+ * Photo that unveils upward, then drifts slightly as the page scrolls (parallax).
+ * The outer box is what gets watched for "on screen": it never carries the unveil mask, because a fully
+ * closed mask makes the browser treat the box as zero-size and never report it as visible. That used to
+ * leave photos blank when the page jumped straight to them (for example, coming back from a story).
+ */
 export function Photo({ src, alt, className, ratio, priority, cursor = 'View' }) {
   const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '-8% 0px' })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%'])
   return (
-    <m.div
-      ref={ref}
-      data-cursor={cursor}
-      className={cn('relative overflow-hidden bg-soft', className)}
-      style={{ aspectRatio: ratio }}
-      initial={{ clipPath: 'inset(100% 0 0 0)' }}
-      whileInView={{ clipPath: 'inset(0% 0 0 0)' }}
-      viewport={{ once: true, margin: '-8% 0px' }}
-      transition={{ duration: 1.4, ease }}
-    >
-      <m.img
-        src={src}
-        srcSet={srcSet(src)}
-        sizes="(max-width: 768px) 100vw, 50vw"
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        style={{ y, scale: 1.18 }}
-        className="absolute inset-0 h-full w-full object-cover object-[50%_28%]"
-      />
-    </m.div>
+    <div ref={ref} data-cursor={cursor} className={cn('relative', className)} style={{ aspectRatio: ratio }}>
+      <m.div
+        className="absolute inset-0 overflow-hidden bg-soft"
+        initial={{ clipPath: 'inset(100% 0 0 0)' }}
+        animate={inView ? { clipPath: 'inset(0% 0 0 0)' } : undefined}
+        transition={{ duration: 1.4, ease }}
+      >
+        <m.img
+          src={src}
+          srcSet={srcSet(src)}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          style={{ y, scale: 1.18 }}
+          className="absolute inset-0 h-full w-full object-cover object-[50%_28%]"
+        />
+      </m.div>
+    </div>
   )
 }
 export function Eyebrow({ children, className }) {

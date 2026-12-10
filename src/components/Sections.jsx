@@ -8,7 +8,7 @@ import { cn, ease, sized } from '../lib/utils'
 import { Eyebrow, MaskText, Photo, Reveal } from './ui'
 /* ── Marquee ───────────────────────────────────────────── */
 export function Marquee() {
-  const words = ['Weddings', 'Pre-wedding portraits', 'Wedding films', 'Drone photography', 'Fine art albums', 'Destination celebrations']
+  const words = ['Documentary Shoot', 'Pre-wedding Portraits', 'Wedding films', 'Product photography', 'Portraits', 'Destination Weddings']
   const row = (
     <div className="flex shrink-0 items-center gap-12 pr-12">
       {words.map((w) => (
