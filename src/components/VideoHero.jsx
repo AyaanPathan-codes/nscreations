@@ -1,9 +1,10 @@
 import { m } from 'motion/react'
 import { useNav } from '../lib/router'
-import { media } from '../lib/utils'
 import { studio } from '../data/content'
 
-const heroVideo = media('films/Nikhil & Sanjana.mp4')
+import { mediaUrl } from "../utils/media";
+
+const videoUrl = mediaUrl("hero/nikhil-sanjana.mp4")
 
 export function VideoHero() {
   const { goHome } = useNav()
@@ -12,7 +13,7 @@ export function VideoHero() {
     <section id="top" aria-label="NS Creations wedding films" className="relative flex h-svh min-h-[640px] flex-col overflow-hidden bg-[#131212] text-[#F6F2EC]">
       <video
         className="absolute inset-0 h-full w-full object-cover"
-        src={heroVideo}
+        src={videoUrl}
         autoPlay
         muted
         loop
