@@ -21,6 +21,8 @@ export const studio = {
   rating: '5.0',
   reviewCount: 34,
   instagram: 'https://instagram.com/nscreations.in',
+  facebook: 'https://www.facebook.com/share/1Fp1i8AdQt/?mibextid=wwXIfr',
+  youtube: 'https://www.youtube.com/@Nscreations.',
   instagramHandle: '@nscreations',
   basedIn: 'Solapur',
   serves: 'Maharashtra and beyond',

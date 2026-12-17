@@ -1,9 +1,8 @@
 import { useLenis } from 'lenis/react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { categories, studio } from '../data/content'
-import { useNav } from '../lib/router'
+import { categories } from '../data/content'
 import { cn, ease, sized } from '../lib/utils'
 const CategoryLibrary = lazy(() => import('./CategoryLibrary').then((m) => ({ default: m.CategoryLibrary })))
 
@@ -98,7 +97,6 @@ function useSlide(n, run, period, delay) {
 export function HeroGrid() {
   const ref = useRef(null)
   const lenis = useLenis()
-  const { goHome } = useNav()
   const reduce = useReducedMotion()
   const { vw, vh } = useWindowSize()
   const isTouch = useIsTouch()
@@ -172,7 +170,7 @@ export function HeroGrid() {
   const [activePhoto, setActivePhoto] = useState(0) // reported by the zoomed tile, for the caption's progress bars
 
   return (
-    <section ref={ref} id="top" aria-label="Nine collections" className="relative h-svh overflow-hidden">
+    <section ref={ref} id="collections" aria-label="Nine collections" className="relative h-svh overflow-hidden">
       {/* Camera */}
       <m.div
         className="absolute grid will-change-transform"
@@ -209,45 +207,6 @@ export function HeroGrid() {
           />
         ))}
       </m.div>
-
-      {/* Opening statement: see-through panel on the left, photos stay visible behind */}
-      <div className="pointer-events-none absolute bottom-[7vh] left-[4vw] right-[4vw] flex">
-        <div
-          className={cn(
-            'w-full max-w-[340px] border border-white/30 bg-[rgba(20,17,16,.18)] px-6 py-6 text-[#F6F2EC] backdrop-blur-[3px] transition-all duration-500',
-            hovered !== null || focus !== null
-              ? 'pointer-events-none translate-y-3 opacity-0'
-              : 'pointer-events-auto opacity-100',
-          )}
-        >
-          <h1 className="text-[clamp(26px,2.2vw,34px)] leading-[1.05] [text-shadow:0_1px_12px_rgba(0,0,0,.35)]">
-            The beauty of a moment. <em className="text-[#F4DCC0]">The art of remembering it.</em>
-          </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
-              type="button"
-              onClick={() => zoomTo(0)}
-              className="group flex h-11 items-center gap-2.5 bg-[#F6F2EC] px-5 text-[#1F1A19] transition hover:bg-[#F4DCC0]"
-            >
-              <span className="label">Explore Our Work</span>
-              <ArrowDown size={14} strokeWidth={1.5} className="transition-transform group-hover:translate-y-0.5" />
-            </button>
-            <button type="button" onClick={() => goHome('work')} className="link text-[#F6F2EC]">
-              View Wedding Stories
-            </button>
-          </div>
-          <a
-            href={studio.googleReviews}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-sm text-[#F6F2EC]/90 hover:text-white"
-            aria-label={`Rated ${studio.rating} out of 5 from ${studio.reviewCount} Google reviews`}
-          >
-            <span aria-hidden="true" className="tracking-[.12em] text-[#F4DCC0]">★★★★★</span>
-            <span><strong>{studio.rating}</strong> · {studio.reviewCount} Google reviews</span>
-          </a>
-        </div>
-      </div>
 
       {/* Zoomed-in collection: caption, close button and collection rail */}
       <AnimatePresence>

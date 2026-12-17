@@ -5,23 +5,7 @@ import { useEffect, useState } from 'react'
 import { studio } from '../data/content'
 import { useNav } from '../lib/router'
 import { cn, ease } from '../lib/utils'
-function Instagram({ size = 16 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r=".6" fill="currentColor" />
-    </svg>
-  )
-}
+import { SocialLinks } from './SocialLinks'
 const links = [
   ['Our Work', 'work'],
   ['Wedding Films', 'films'],
@@ -118,7 +102,7 @@ export function Nav() {
         <div className="flex items-center gap-4">
           <ThemeToggle />
           <button type="button" onClick={() => go('enquire')} className="link hidden sm:inline">
-            Check Availability
+          ENQUIRE NOW
           </button>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu">
@@ -158,9 +142,6 @@ export function Nav() {
                           </m.button>
                         ))}
                       </nav>
-                      <a href={studio.instagram} className="mt-10 flex items-center gap-2 text-sm text-muted">
-                        <Instagram size={16} strokeWidth={1.4} /> {studio.instagramHandle}
-                      </a>
                     </m.div>
                   </Dialog.Content>
                 </Dialog.Portal>
@@ -284,9 +265,7 @@ export function Footer() {
             <a href={studio.whatsapp} className="hover:opacity-60">
               WhatsApp {studio.whatsappNumber}
             </a>
-            <a href={studio.instagram} className="flex items-center gap-2 hover:opacity-60">
-              <Instagram size={16} strokeWidth={1.4} /> {studio.instagramHandle}
-            </a>
+            <SocialLinks className="mt-2 flex items-center gap-3" />
             <p className="mt-2 max-w-xs text-muted">{studio.address}</p>
           </div>
         </div>

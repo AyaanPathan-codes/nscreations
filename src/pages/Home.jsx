@@ -5,6 +5,8 @@ import { Films } from '../components/Films'
 // The enquiry form (and its validation libraries) loads separately.
 const Enquiry = lazy(() => import('../components/Enquiry'))
 import { HeroGrid } from '../components/HeroGrid'
+import { PortfolioIntro } from '../components/PortfolioIntro'
+import { VideoHero } from '../components/VideoHero'
 import {
   About,
   BigLine,
@@ -20,6 +22,10 @@ import {
 export function Home() {
   return (
     <>
+      <SafeSection minHeight={'100svh'}>
+        <VideoHero />
+      </SafeSection>
+      <PortfolioIntro />
       <SafeSection minHeight={'100svh'}>
         <HeroGrid />
       </SafeSection>
