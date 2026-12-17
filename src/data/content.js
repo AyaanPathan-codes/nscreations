@@ -12,10 +12,7 @@ export const studio = {
   email: 'info@nscreations.in', // replace with the studio's email
   phone: '+91 98600 92229',
   whatsappNumber: '+91 91755 22229',
-  whatsapp: 'https://wa.me/919860092229?text=' + encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
-  // Enquiries are emailed here (via FormSubmit). Leave empty until the studio's Gmail is ready;
-  // until then the form hands the details over to WhatsApp instead.
-  enquiryEmail: 'info@nscreations.in',
+  whatsapp: 'https://wa.me/919175522229?text=' + encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
   address: 'Vijapur Rd, Ratandeep Housing Society, Solapur, Maharashtra 413003',
   googleReviews: 'https://www.google.com/search?q=ns+creation+solapur',
   rating: '5.0',

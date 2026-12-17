@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "nscreations",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // Keep variables that were added in the Cloudflare dashboard.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "ENQUIRY_FROM": "enquiry@nscreations.in" },
+  "observability": { "enabled": true }
+  // Secrets, added in the dashboard: ENQUIRY_TO, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+}

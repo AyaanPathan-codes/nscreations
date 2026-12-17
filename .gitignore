@@ -1,6 +1,8 @@
 node_modules
 dist
 .DS_Store
+.wrangler
+.dev.vars
 
 # Originals stay on this computer only (too large for GitHub).
 # The leading slash means "only the top-level folder", so public/media/photos (the website photos) is still uploaded.

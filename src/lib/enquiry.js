@@ -10,3 +10,17 @@ export function onServicePicked(f) {
   if (picked) f(picked)
   return () => listeners.delete(f)
 }
+/** Sends the form to our Cloudflare Worker (worker/enquiry.js). True only if the Worker confirms it was sent. */
+export async function sendEnquiry(values, timeout = 10_000) {
+  try {
+    const res = await fetch('/api/enquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+      signal: AbortSignal.timeout(timeout),
+    })
+    return res.ok && (await res.json()).ok === true
+  } catch {
+    return false // offline, too slow, or an unexpected reply
+  }
+}

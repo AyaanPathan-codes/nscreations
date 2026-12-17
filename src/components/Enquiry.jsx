@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { services, studio } from '../data/content'
-import { onServicePicked } from '../lib/enquiry'
+import { onServicePicked, sendEnquiry } from '../lib/enquiry'
 import { ease } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 /* ── Enquiry ───────────────────────────────────────────── */
@@ -17,7 +17,8 @@ const schema = z.object({
   location: z.string().trim().min(2, 'Where will you celebrate?'),
   type: z.string(),
   service: z.string(),
-  message: z.string().trim().optional(),
+  message: z.string().trim().max(5000, 'Please keep this under 5,000 characters').optional(),
+  website: z.string().optional(), // hidden from people; only bots fill it in
 })
 function F({ id, label, children, err, wide }) {
   return (
@@ -42,7 +43,7 @@ function F({ id, label, children, err, wide }) {
   )
 }
 export default function Enquiry() {
-  // sent: null (not yet) | 'email' (emailed to the studio) | 'whatsapp' (no email set up, or sending failed)
+  // sent: null (not yet) | 'sent' (the studio has it) | 'whatsapp' (sending failed, so WhatsApp is the way)
   const [sent, setSent] = useState(null)
   const [waLink, setWaLink] = useState(studio.whatsapp)
   const {
@@ -66,24 +67,7 @@ export default function Enquiry() {
       v.message && `Message: ${v.message}`,
     ].filter(Boolean).join('\n')
     setWaLink(`https://wa.me/${studio.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`)
-    if (studio.enquiryEmail) {
-      try {
-        // FormSubmit forwards the enquiry to the studio's inbox (no server needed).
-        const res = await fetch(`https://formsubmit.co/ajax/${studio.enquiryEmail}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `New wedding enquiry: ${v.name}`,
-            _template: 'table',
-            _replyto: v.email,
-            Names: v.name, Email: v.email, Phone: v.phone || '-', 'Wedding date': v.date,
-            Location: v.location, Celebration: v.type, 'Interested in': v.service || 'Not sure yet', Message: v.message || '-',
-          }),
-        })
-        if (res.ok) return setSent('email')
-      } catch { /* fall through to WhatsApp */ }
-    }
-    setSent('whatsapp')
+    setSent((await sendEnquiry(v)) ? 'sent' : 'whatsapp')
   }
   return (
     <section id="enquire" className="bg-bg2 py-[clamp(96px,12vw,180px)]">
@@ -121,19 +105,17 @@ export default function Enquiry() {
                 role="status"
               >
                 <p className="serif text-[clamp(32px,3vw,44px)] italic leading-tight">
-                  Thank you. We&apos;d love to hear more.
+                  {sent === 'sent' ? "Thank you. We'd love to hear more." : 'One more step.'}
                 </p>
-                {sent === 'email' ? (
-                  <p className="mt-4 text-muted">It&apos;s on its way to our inbox. Expect a personal reply within two days.</p>
-                ) : (
-                  <>
-                    <p className="mt-4 text-muted">Send it to us on WhatsApp and we&apos;ll reply personally. Your details are already filled in.</p>
-                    <a href={waLink} className="mt-8 inline-flex h-14 items-center gap-3 bg-btn px-8 text-btn-ink">
-                      <MessageCircle size={18} strokeWidth={1.4} />
-                      <span className="label">Send on WhatsApp</span>
-                    </a>
-                  </>
-                )}
+                <p className="mt-4 text-muted">
+                  {sent === 'sent'
+                    ? "We have your enquiry. Expect a personal reply within two days. You can also message us on WhatsApp, with your details already filled in."
+                    : "We couldn't send your enquiry from here. Please send it to us on WhatsApp instead. Your details are already filled in."}
+                </p>
+                <a href={waLink} className="mt-8 inline-flex h-14 items-center gap-3 bg-btn px-8 text-btn-ink">
+                  <MessageCircle size={18} strokeWidth={1.4} />
+                  <span className="label">{sent === 'sent' ? 'Message us on WhatsApp' : 'Send on WhatsApp'}</span>
+                </a>
               </m.div>
             ) : (
               <m.form
@@ -182,6 +164,7 @@ export default function Enquiry() {
                 <F id="f-msg" label="Tell us about your day" wide>
                   <textarea id="f-msg" rows={4} className="field resize-y" {...register('message')} />
                 </F>
+                <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div className="sm:col-span-2">
                   <button
                     type="submit"
