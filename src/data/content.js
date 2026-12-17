@@ -10,8 +10,8 @@ export const studio = {
   introLogo: media('brand/logo-intro.webp'), // opening screen logo, baked onto the intro's #131212 background (made from logo-intro.png)
   statement: 'Wedding photography and films for couples who care how their story is told.',
   email: 'info@nscreations.in', // replace with the studio's email
-  phone: '+91 91755 22229',
-  whatsappNumber: '+91 98600 92229',
+  phone: '+91 98600 92229',
+  whatsappNumber: '+91 91755 22229',
   whatsapp: 'https://wa.me/919860092229?text=' + encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
   // Enquiries are emailed here (via FormSubmit). Leave empty until the studio's Gmail is ready;
   // until then the form hands the details over to WhatsApp instead.
@@ -20,7 +20,7 @@ export const studio = {
   googleReviews: 'https://www.google.com/search?q=ns+creation+solapur',
   rating: '5.0',
   reviewCount: 34,
-  instagram: 'https://instagram.com/',
+  instagram: 'https://instagram.com/nscreations.in',
   instagramHandle: '@nscreations',
   basedIn: 'Solapur',
   serves: 'Maharashtra and beyond',
@@ -155,11 +155,11 @@ export const experience = [
     text: 'Your photographs arrive as a carefully curated collection, edited with restraint and made to be held and handed down.',
   },
 ]
-// Only list services the studio actually offers.
+
 /*
  * Photos for "The moments in between" carousel.
  * Leave it empty to show two photos from every collection (the default).
- * To use your own: put the photo in the photos folder, run scripts/make-photos.py, then list it here
+ * To use : put the photo in the photos folder, run scripts/make-photos.py, then list it here
  * by number, e.g. [p(3421), p(4788), p(7001)]. Any number of photos works.
  * Clicking a photo that is also in a collection opens that collection; any other photo opens full screen.
  */
@@ -168,22 +168,22 @@ export const moments = []
 export const services = [
   {
     title: 'Wedding Photography',
-    text: 'Complete documentation of your wedding day and its ceremonies, in a considered documentary style.',
+    text: 'An edited collection documenting the ceremonies, portraits, family and candid moments across your wedding day.',
     image: p(3414),
   },
   {
     title: 'Pre-Wedding Portraits',
-    text: 'An unhurried session somewhere that means something to you both.',
+    text: 'A relaxed portrait session at a place you choose, with gentle posing guidance and a curated set of edited images.',
     image: p(7792),
   },
   {
     title: 'Wedding Films',
-    text: 'Cinematic films that keep the voices, music and movement of the day.',
+    text: 'A cinematic wedding film shaped around the vows, voices, music and movement of your celebration.',
     image: media('films/kedar-shivani-poster.webp'),
   },
   { 
     title: 'Product Photography',
-    text: 'Beautiful product photography for your business.',
+    text: 'Clear, considered product images that show the shape, finish and details of what you make.',
     image: p(7040),
   } 
 ]
@@ -238,10 +238,54 @@ export const testimonials = [
   },
 ]
 export const journal = [
-  { tag: 'Wedding stories', title: 'Why we shoot the quiet minutes', image: p(7753) },
-  { tag: 'Details', title: 'Paithani, nath and green bangles', image: p(5273) },
-  { tag: 'Behind the scenes', title: 'Working with one window', image: p(4788) },
-  { tag: 'Destinations', title: 'Old houses, carved balconies', image: p(9413) },
+  {
+    slug: 'quiet-minutes',
+    tag: 'Wedding stories',
+    title: 'Why we shoot the quiet minutes',
+    excerpt: 'Some of the most meaningful frames happen between the formal moments.',
+    image: p(7753),
+    body: [
+      'A wedding day has its milestones: the ceremony, the portraits, the first dance. They matter, and they deserve care. But the feeling of a day often lives in the spaces around them.',
+      'A hand reaching across a room. A parent watching from the side. A shared breath before the next ritual begins. These moments are easy to miss when everyone is focused on what comes next.',
+      'We try to stay close enough to notice and quiet enough to let things happen naturally. When you look back, the photographs can bring back more than the order of events. They can bring back how the day felt.',
+    ],
+  },
+  {
+    slug: 'paithani-details',
+    tag: 'Details',
+    title: 'Paithani, nath and green bangles',
+    excerpt: 'Color, texture and small details give a portrait its own sense of place.',
+    image: p(5273),
+    body: [
+      'Before a portrait becomes a picture of two people, it is already full of detail: the fall of a Paithani, the glint of a nath, the sound and color of bangles as someone moves.',
+      'We look for the way these details sit together with the person wearing them. A close frame can hold the weave and light; a wider one can show how the clothing moves through the room and the celebration.',
+      'The aim is not to separate an outfit from its wearer. It is to make photographs where the details belong to the memory of the day, just as they did in the moment.',
+    ],
+  },
+  {
+    slug: 'one-window',
+    tag: 'Behind the scenes',
+    title: 'Working with one window',
+    excerpt: 'A single source of light can make a quiet portrait feel complete.',
+    image: p(4788),
+    body: [
+      'For this set of portraits, we switched off the room lights and worked with the light coming through one window. It gave us a clear direction to follow and let the room fall gently into shadow.',
+      'We kept the setup simple and paid attention to small changes: a turn toward the light, a pause between poses, the way color shifted as the couple moved. There was no need to fill every corner of the frame.',
+      'Sometimes a simple source of light is enough. It gives us room to notice expression, gesture and the small exchanges that make a portrait feel personal.',
+    ],
+  },
+  {
+    slug: 'carved-balconies',
+    tag: 'Places',
+    title: 'Old houses, carved balconies',
+    excerpt: 'A place can become part of the story without taking attention away from the people in it.',
+    image: p(9413),
+    body: [
+      'A carved balcony, a worn doorway or a patch of late light can give a portrait a sense of place. These details add context, but they work best when the people remain at the center of the frame.',
+      'We look for angles that let the architecture support the moment: a line that leads toward the couple, a quiet space away from the crowd, or a background that carries the texture of the day.',
+      'The result is a photograph that remembers both who was there and where the moment happened. The setting becomes part of the story, held alongside the expressions and gestures that matter most.',
+    ],
+  },
 ]
 export const images = {
   philosophy: p(5076),

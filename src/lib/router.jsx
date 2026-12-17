@@ -2,6 +2,7 @@ import { useLenis } from 'lenis/react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 const parse = () => {
   const h = window.location.hash.slice(1)
+  if (h.startsWith('journal-')) return { page: 'journal', slug: h.slice(8) }
   return h.startsWith('story-') ? { page: 'story', slug: h.slice(6) } : { page: 'home' }
 }
 const Ctx = createContext(null)
@@ -61,6 +62,10 @@ export function RouterProvider({ children }) {
     if (!window.location.hash.startsWith('#story-')) savedY.current = window.scrollY
     window.location.hash = `story-${slug}`
   }, [])
+  const openJournal = useCallback((slug) => {
+    if (!window.location.hash.startsWith('#journal-')) savedY.current = window.scrollY
+    window.location.hash = `journal-${slug}`
+  }, [])
   /** Leave a story and continue from exactly where the visitor was on the homepage. */
   const back = useCallback(() => {
     if (!window.location.hash) return
@@ -80,7 +85,7 @@ export function RouterProvider({ children }) {
     },
     [lenis],
   )
-  return <Ctx.Provider value={{ route, openStory, goHome, back }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ route, openStory, openJournal, goHome, back }}>{children}</Ctx.Provider>
 }
 export const useNav = () => {
   const v = useContext(Ctx)

@@ -21,7 +21,7 @@ export function Films() {
             <Eyebrow className="text-btn-ink/70">Wedding films</Eyebrow>
             <MaskText
               className="text-[clamp(44px,6vw,92px)] leading-none"
-              lines={['Moving pictures,', <em key="e">with sound.</em>]}
+              lines={['Films that', <em key="e">bring you back.</em>]}
             />
           </div>
           <Reveal>
@@ -105,6 +105,7 @@ function FilmCard({ film, big, onOpen }) {
           </h3>
         </div>
         <span className="flex items-center gap-3">
+          <span className="label">Watch the Film</span>
           <span
             className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#F6F2EC]/50 backdrop-blur-sm"
             aria-hidden="true"

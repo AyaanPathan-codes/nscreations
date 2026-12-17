@@ -92,7 +92,7 @@ export default function Enquiry() {
           <Eyebrow>Enquire</Eyebrow>
           <MaskText
             className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-            lines={['Your story deserves', 'to be remembered', <em key="e">beautifully.</em>]}
+            lines={["Let's tell", <em key="e">your story.</em>]}
           />
           <Reveal delay={0.15}>
             <p className="mt-10 max-w-md text-muted">
@@ -101,8 +101,8 @@ export default function Enquiry() {
             </p>
             <div className="mt-10 flex flex-col items-start gap-3">
               <a href={studio.whatsapp} className="flex min-h-11 items-center gap-3">
-                <MessageCircle size={18} strokeWidth={1.4} /> Prefer to talk?{' '}
-                <span className="link normal-case tracking-normal">Message us on WhatsApp</span>
+                <MessageCircle size={18} strokeWidth={1.4} />
+                <span className="link normal-case tracking-normal">Chat with Us on WhatsApp</span>
               </a>
               <a href={studio.whatsapp} className="min-h-11 text-muted">
                 WhatsApp {studio.whatsappNumber}
@@ -189,7 +189,7 @@ export default function Enquiry() {
                     data-cursor="Send"
                     className="group relative h-14 overflow-hidden bg-btn px-10 text-btn-ink disabled:opacity-60"
                   >
-                    <span className="label relative z-10">{isSubmitting ? 'Sending…' : 'Begin your enquiry'}</span>
+                    <span className="label relative z-10">{isSubmitting ? 'Sending…' : 'Request a Quote'}</span>
                     <span className="absolute inset-0 origin-bottom scale-y-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-y-100" />
                   </button>
                 </div>

@@ -218,8 +218,7 @@ export function Moments() {
           <ArrowLeft size={18} strokeWidth={1.3} />
         </button>
         <p className="label min-w-40 text-center text-muted">
-          <span className="pointer-coarse:hidden">Click</span>
-          <span className="hidden pointer-coarse:inline">Tap</span> a photo to open it
+          Explore the Gallery
         </p>
         <button
           type="button"

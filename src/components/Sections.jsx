@@ -8,7 +8,7 @@ import { cn, ease, sized } from '../lib/utils'
 import { Eyebrow, MaskText, Photo, Reveal } from './ui'
 /* ── Marquee ───────────────────────────────────────────── */
 export function Marquee() {
-  const words = ['Documentary Shoot', 'Pre-wedding Portraits', 'Wedding films', 'Product photography', 'Portraits', 'Destination Weddings']
+  const words = ['Documentary Shoot', 'Pre-wedding Portraits', 'Wedding films', 'Product photography', 'Portraits', 'Destination Weddings','Commercial Shoots','Interior Shoot','Portfolio Shoots']
   const row = (
     <div className="flex shrink-0 items-center gap-12 pr-12">
       {words.map((w) => (
@@ -43,7 +43,7 @@ export function Philosophy() {
           <Eyebrow>The studio</Eyebrow>
           <MaskText
             className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-            lines={["We don't stage your day.", <em key="a">We pay attention</em>, <em key="b">to it.</em>]}
+            lines={['Real moments.', <em key="a">Beautifully remembered.</em>]}
           />
           <Reveal delay={0.2}>
             <p className="mt-10 max-w-md text-muted">
@@ -56,7 +56,7 @@ export function Philosophy() {
               yours.
             </p>
             <button type="button" onClick={() => goHome('about')} className="link mt-9">
-              About the studio
+              Meet the Team
             </button>
           </Reveal>
         </div>
@@ -85,7 +85,7 @@ export function FeaturedStories() {
             <Eyebrow>Selected stories</Eyebrow>
             <MaskText
               className="text-[clamp(44px,6vw,96px)] leading-none"
-              lines={['Weddings,', <em key="e">told whole.</em>]}
+              lines={['Every wedding', <em key="e">has a story.</em>]}
             />
           </div>
           <Reveal>
@@ -109,11 +109,10 @@ export function FeaturedStories() {
                     <Photo src={s.cover} alt={`${s.title}, ${s.kind}`} ratio={ratios[i]} cursor="View story" />
                   </div>
                 </div>
-                <div className="mt-6 flex justify-between gap-4">
+                <div className="mt-6 flex gap-4">
                   <p className="label text-muted">
                     {String(i + 1).padStart(2, '0')} · {s.kind}
                   </p>
-                  <p className="label text-muted">{s.gallery.length} photographs</p>
                 </div>
                 <h3 className="mt-2 text-[clamp(32px,3.2vw,48px)] leading-tight">{s.title}</h3>
                 <p className="mt-2 max-w-lg text-muted">{s.excerpt}</p>
@@ -154,7 +153,7 @@ export function Experience() {
           <Eyebrow>The experience</Eyebrow>
           <MaskText
             className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-            lines={['Working with us,', <em key="a">from first word</em>, <em key="b">to final page.</em>]}
+            lines={['From our first hello', <em key="a">to your forever memories.</em>]}
           />
           <div ref={ref} className="relative mt-12 h-[90vw] md:mt-16 md:h-[min(620px,120vw)]">
             {fan.map((c, i) => (
@@ -235,7 +234,7 @@ export function Services() {
             <Eyebrow>Signature services</Eyebrow>
             <MaskText
               className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-              lines={['What we make', <em key="e">for you.</em>]}
+              lines={['Photography for', <em key="e">every chapter.</em>]}
             />
           </div>
           <Reveal className="md:col-span-4 md:col-start-9">
@@ -279,7 +278,7 @@ export function Services() {
               >
                 {s.text}
                 <span className="label mt-4 flex items-center gap-2 text-ink">
-                  Enquire
+                  Explore Collection
                   <ArrowUpRight
                     size={14}
                     strokeWidth={1.5}
@@ -331,7 +330,7 @@ export function About() {
           <Eyebrow>Behind the camera</Eyebrow>
           <MaskText
             className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-            lines={["Hello, I'm", <em key="e">Nadeem.</em>]}
+            lines={['The person behind', <em key="e">the lens.</em>]}
           />
           <Reveal delay={0.1}>
             <p className="mt-10 max-w-xl text-muted">
@@ -401,14 +400,14 @@ export function Testimonials() {
     return () => clearInterval(id)
   }, [i, paused])
   return (
-    <section className="overflow-hidden border-y border-line py-[clamp(96px,12vw,170px)]" aria-label="Google reviews">
+    <section id="reviews" className="overflow-hidden border-y border-line py-[clamp(96px,12vw,170px)]" aria-label="Google reviews">
       <div className="wrap">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-8">
           <div>
             <Eyebrow>Kind words</Eyebrow>
             <MaskText
               className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
-              lines={['What our couples', <em key="e">and families say.</em>]}
+              lines={['In the words', <em key="e">of our couples.</em>]}
             />
           </div>
           <Reveal>
@@ -417,7 +416,7 @@ export function Testimonials() {
               <span>
                 <Stars size={16} />
                 <span className="mt-1 block text-sm text-muted">
-                  {studio.reviewCount} Google reviews <span className="link ml-1 text-[11px]">See all</span>
+                  {studio.reviewCount} Google reviews <span className="link ml-1 text-[11px]">Read Google Reviews</span>
                 </span>
               </span>
             </a>
@@ -512,6 +511,7 @@ export function Testimonials() {
 }
 /* ── Journal ───────────────────────────────────────────── */
 export function Journal() {
+  const { openJournal } = useNav()
   const [lead, ...rest] = journal
   return (
     <section id="journal" className="py-[clamp(96px,12vw,180px)]">
@@ -524,12 +524,12 @@ export function Journal() {
               lines={['Notes', <em key="e">from the field.</em>]}
             />
           </div>
-          <a href="#journal" className="link">
-            Read the journal
-          </a>
+          <button type="button" onClick={() => openJournal(lead.slug)} className="link">
+            Explore the Journal
+          </button>
         </div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-12">
-          <a href="#journal" className="group block md:col-span-7">
+          <button type="button" onClick={() => openJournal(lead.slug)} className="group block w-full text-left md:col-span-7">
             <div className="overflow-hidden">
               <div className="transition-transform duration-[1.4s] group-hover:scale-[1.04]">
                 <Photo src={lead.image} alt="" ratio="3 / 2" cursor="Read" />
@@ -537,11 +537,11 @@ export function Journal() {
             </div>
             <p className="label mt-6 text-muted">{lead.tag}</p>
             <h3 className="mt-2 text-[clamp(30px,2.8vw,42px)] leading-tight">{lead.title}</h3>
-          </a>
+          </button>
           <div className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
             {rest.map((j, i) => (
               <Reveal key={j.title} delay={i * 0.1}>
-                <a href="#journal" className="group grid grid-cols-[110px_minmax(0,1fr)] items-start gap-5">
+                <button type="button" onClick={() => openJournal(j.slug)} className="group grid w-full grid-cols-[110px_minmax(0,1fr)] items-start gap-5 text-left">
                   <div className="overflow-hidden">
                     <img
                       src={sized(j.image, 'sm')}
@@ -555,7 +555,7 @@ export function Journal() {
                     <p className="label text-muted">{j.tag}</p>
                     <h3 className="mt-2 text-2xl leading-snug transition-colors group-hover:text-accent">{j.title}</h3>
                   </div>
-                </a>
+                </button>
               </Reveal>
             ))}
           </div>

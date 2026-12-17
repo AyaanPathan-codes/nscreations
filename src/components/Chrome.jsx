@@ -23,11 +23,12 @@ function Instagram({ size = 16 }) {
   )
 }
 const links = [
-  ['Work', 'work'],
-  ['Films', 'films'],
-  ['Experience', 'experience'],
-  ['Services', 'services'],
-  ['About', 'about'],
+  ['Our Work', 'work'],
+  ['Wedding Films', 'films'],
+  ['The Experience', 'experience'],
+  ['Our Services', 'services'],
+  ['Our Studio', 'about'],
+  ['Reviews', 'reviews'],
   ['Journal', 'journal'],
 ]
 export function Logo({ big }) {
@@ -97,14 +98,16 @@ export function Nav() {
       transition={{ duration: 0.6, ease }}
       className={cn(
         'fixed inset-x-0 top-0 z-40 transition-colors duration-500',
-        solid || route.page === 'story' ? 'bg-bg/85 backdrop-blur-md' : 'bg-transparent',
+        solid || route.page !== 'home'
+          ? 'bg-bg/90 text-ink backdrop-blur-md'
+          : 'bg-[#131212]/45 text-[#F6F2EC] backdrop-blur-sm',
       )}
     >
       <div className="wrap flex h-[76px] items-center justify-between gap-6">
         <button type="button" onClick={() => goHome('top')} aria-label="NS Creations, home">
           <Logo />
         </button>
-        <nav aria-label="Primary" className="hidden items-center gap-9 text-[13px] tracking-[.08em] lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-5 text-sm font-medium tracking-[.04em] xl:gap-8 lg:flex">
           {links.map(([l, id]) => (
             <button key={id} type="button" onClick={() => go(id)} className="group relative py-2">
               {l}
@@ -115,7 +118,7 @@ export function Nav() {
         <div className="flex items-center gap-4">
           <ThemeToggle />
           <button type="button" onClick={() => go('enquire')} className="link hidden sm:inline">
-            Enquire
+            Check Availability
           </button>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu">
@@ -141,7 +144,7 @@ export function Nav() {
                       </div>
                       <Dialog.Title className="sr-only">Menu</Dialog.Title>
                       <nav className="mt-auto flex flex-col gap-2" aria-label="Mobile">
-                        {[...links, ['Enquire', 'enquire']].map(([l, id], i) => (
+                        {[...links, ['Check Availability', 'enquire']].map(([l, id], i) => (
                           <m.button
                             key={id}
                             type="button"

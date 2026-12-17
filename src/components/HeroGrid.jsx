@@ -2,7 +2,7 @@ import { useLenis } from 'lenis/react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { categories } from '../data/content'
+import { categories, studio } from '../data/content'
 import { useNav } from '../lib/router'
 import { cn, ease, sized } from '../lib/utils'
 const CategoryLibrary = lazy(() => import('./CategoryLibrary').then((m) => ({ default: m.CategoryLibrary })))
@@ -14,9 +14,9 @@ const TOUCH =
   (window.matchMedia(TOUCH_QUERY).matches ||
     (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches))
 const NAV = 76 // height of the menu bar: the grid starts below it
-const ZOOM = { duration: 1.1, ease: [0.76, 0, 0.24, 1] } // camera move when a tile is clicked
+const ZOOM = { duration: 1.8, ease: [0.76, 0, 0.24, 1] } // camera move when a tile is clicked
 /* Automatic slider timings (ms). Each tile starts a little after the one before, so they never all change at once. */
-const SLIDE = { grid: 3600, hover: 1100, zoomed: 2600, firstDelay: 1400, stagger: 420 }
+const SLIDE = { grid: 6000, hover: 2000, zoomed: 5000, firstDelay: 2200, stagger: 600 }
 
 /** Grid geometry in pixels for the current window: sits under the menu bar with soft margins. */
 function layout(vw, vh) {
@@ -189,7 +189,7 @@ export function HeroGrid() {
           gridTemplateColumns: tracks(0),
           gridTemplateRows: tracks(1),
           transition:
-            'grid-template-columns .9s cubic-bezier(.2,.7,.2,1), grid-template-rows .9s cubic-bezier(.2,.7,.2,1)',
+            'grid-template-columns 1.2s cubic-bezier(.2,.7,.2,1), grid-template-rows 1.2s cubic-bezier(.2,.7,.2,1)',
         }}
       >
         {categories.map((c, i) => (
@@ -229,13 +229,23 @@ export function HeroGrid() {
               onClick={() => zoomTo(0)}
               className="group flex h-11 items-center gap-2.5 bg-[#F6F2EC] px-5 text-[#1F1A19] transition hover:bg-[#F4DCC0]"
             >
-              <span className="label">Step inside</span>
+              <span className="label">Explore Our Work</span>
               <ArrowDown size={14} strokeWidth={1.5} className="transition-transform group-hover:translate-y-0.5" />
             </button>
             <button type="button" onClick={() => goHome('work')} className="link text-[#F6F2EC]">
-              Stories
+              View Wedding Stories
             </button>
           </div>
+          <a
+            href={studio.googleReviews}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center gap-2 text-sm text-[#F6F2EC]/90 hover:text-white"
+            aria-label={`Rated ${studio.rating} out of 5 from ${studio.reviewCount} Google reviews`}
+          >
+            <span aria-hidden="true" className="tracking-[.12em] text-[#F4DCC0]">★★★★★</span>
+            <span><strong>{studio.rating}</strong> · {studio.reviewCount} Google reviews</span>
+          </a>
         </div>
       </div>
 
@@ -411,8 +421,8 @@ function Tile({ cat, index, live, zoomed, sliding, hovered, dimmed, onEnter, onL
           className="absolute inset-0"
           initial={{ clipPath: 'inset(0 0 0 100%)' }}
           animate={{ clipPath: 'inset(0 0 0 0%)' }}
-          exit={{ opacity: 0, transition: { delay: 0.55, duration: 0 } }}
-          transition={{ duration: 0.55, ease }}
+          exit={{ opacity: 0, transition: { delay: 0.85, duration: 0 } }}
+          transition={{ duration: 0.85, ease }}
         >
           {/* soft, blurred copy fills the frame so portrait photos are never cropped */}
           <img
