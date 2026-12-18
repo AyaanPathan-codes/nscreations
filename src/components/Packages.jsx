@@ -3,11 +3,11 @@ import { useRef, useState } from 'react'
 import { packages, studio } from '../data/content'
 import { pickPackage } from '../lib/enquiry'
 import { inr, packageQuote, quoteText, teamLine } from '../lib/packages'
-import { useNav } from '../lib/router'
+import { termsPath, useNav } from '../lib/router'
 import { cn } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 const { occasions, extras } = packages
-const MEDAL = { Bronze: '#A0623E', Silver: '#A9ADB3', Gold: '#C9A24A', Platinum: '#D6D8DC' }
+const MEDAL = { Bronze: '#A0623E', Silver: '#A9ADB3', Gold: '#C9A24A', Platinum: '#D6D8DC', Diamond: '#B8DCEB' }
 /** Nadeem's packages for every occasion, and a builder that starts from one of them. */
 export function Packages() {
   const { goHome } = useNav()
@@ -54,7 +54,8 @@ export function Packages() {
           className={cn(
             'mt-10 grid grid-cols-1 gap-6',
             occasion.tiers.length > 1 && 'md:grid-cols-2',
-            occasion.tiers.length > 2 && 'lg:grid-cols-3',
+            occasion.tiers.length === 3 && 'lg:grid-cols-3',
+            occasion.tiers.length > 3 && 'xl:grid-cols-4',
           )}
         >
           {occasion.tiers.map((t, i) => (
@@ -104,7 +105,7 @@ export function Packages() {
               </Row>
             )}
             {extras.map((e) => (
-              <Row key={e.id} name={e.name} price="Price on request">
+              <Row key={e.id} name={e.name} price={e.price ? `${inr(e.price)}${e.name.includes('per day') ? ' a day' : ' each'}` : 'Price on request'}>
                 <Stepper
                   label={e.name}
                   value={extra[e.id] ?? 0}
@@ -213,6 +214,7 @@ function TierCard({ occasion, tier, onCustomise, onEnquire }) {
   )
 }
 function Terms({ terms }) {
+  const { openTerms } = useNav()
   return (
     <div className="mt-8 border-t border-line pt-6">
       <p className="label text-muted">Good to know</p>
@@ -221,6 +223,16 @@ function Terms({ terms }) {
           <li key={t}>· {t}</li>
         ))}
       </ul>
+      <a
+        href={termsPath}
+        onClick={(e) => {
+          e.preventDefault()
+          openTerms()
+        }}
+        className="link mt-5 inline-block"
+      >
+        All terms &amp; conditions
+      </a>
     </div>
   )
 }
@@ -309,9 +321,15 @@ function Estimate({ q, onEnquire }) {
               <tr key={l.id} className="border-b border-[#2F3329]/10 align-top last:border-0">
                 <td className="py-2.5 pr-3">
                   {l.name}
-                  <span className="block text-xs text-[#545A47]">× {l.qty}</span>
+                  <span className="block text-xs text-[#545A47]">
+                    {l.price ? `${inr(l.price)} × ${l.qty}` : `× ${l.qty}`}
+                  </span>
                 </td>
-                <td className="py-2.5 text-right text-xs text-[#545A47]">On request</td>
+                {l.price ? (
+                  <td className="py-2.5 text-right tabular-nums">{inr(l.amount)}</td>
+                ) : (
+                  <td className="py-2.5 text-right text-xs text-[#545A47]">On request</td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -322,7 +340,7 @@ function Estimate({ q, onEnquire }) {
         <span className="serif text-4xl lining-nums tabular-nums leading-none">{inr(q.total)}</span>
       </div>
       <p className="mt-3 text-xs text-[#545A47]">
-        {q.onRequest && 'Plus the extras you added, which we price for you. '}Travel and stay are extra. We&apos;ll
+        {q.onRequest && 'Plus the extras marked on request, which we price for you. '}Travel and stay are extra. We&apos;ll
         confirm the final price with you.
       </p>
       <button

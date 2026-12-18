@@ -7,14 +7,20 @@ import { RouterProvider, useNav } from './lib/router'
 import { Home } from './pages/Home'
 import { SafeSection } from './components/SafeSection'
 import { lazy, Suspense, useEffect } from 'react'
-import { categories, journal, stories, studio } from './data/content'
+import { categories, journal, packages, stories, studio } from './data/content'
 import { pages, SITE } from './lib/seo'
-const SEO_PAGES = pages({ studio, categories, stories, journal })
+const SEO_PAGES = pages({ studio, categories, stories, journal, packages })
 /** Keep the tab title, description and canonical address in step with the page being shown. */
 function useHead(route) {
   useEffect(() => {
     const path =
-      route.page === 'story' ? `/stories/${route.slug}/` : route.page === 'journal' ? `/journal/${route.slug}/` : '/'
+      route.page === 'story'
+        ? `/stories/${route.slug}/`
+        : route.page === 'journal'
+          ? `/journal/${route.slug}/`
+          : route.page === 'terms'
+            ? '/terms/'
+            : '/'
     const page = SEO_PAGES.find((p) => p.path === path) ?? SEO_PAGES[0]
     document.title = page.title
     const set = (sel, attr, value, make) => {
@@ -33,17 +39,24 @@ function useHead(route) {
 // Story pages download only when someone opens one.
 const StoryPage = lazy(() => import('./pages/Story').then((m) => ({ default: m.StoryPage })))
 const JournalArticle = lazy(() => import('./pages/JournalArticle').then((m) => ({ default: m.JournalArticle })))
+const TermsPage = lazy(() => import('./pages/Terms').then((m) => ({ default: m.TermsPage })))
 function Pages() {
   const { route } = useNav()
   useHead(route)
-  const key = route.page === 'home' ? 'home' : `${route.page}-${route.slug}`
+  const key = route.slug ? `${route.page}-${route.slug}` : route.page
   // Pages swap instantly (no fade to blank); each page has its own entrance animation.
   return (
     <main key={key}>
-      {route.page === 'story' || route.page === 'journal' ? (
+      {route.page !== 'home' ? (
         <Suspense fallback={<div className="h-svh bg-[#131212]" />}>
           <SafeSection>
-            {route.page === 'story' ? <StoryPage slug={route.slug} /> : <JournalArticle slug={route.slug} />}
+            {route.page === 'story' ? (
+              <StoryPage slug={route.slug} />
+            ) : route.page === 'journal' ? (
+              <JournalArticle slug={route.slug} />
+            ) : (
+              <TermsPage />
+            )}
           </SafeSection>
         </Suspense>
       ) : (
@@ -56,6 +69,7 @@ function Pages() {
 const prefetch = () => {
   import('./pages/Story')
   import('./pages/JournalArticle')
+  import('./pages/Terms')
   import('./components/CategoryLibrary')
   import('./components/Enquiry')
   import('./lib/motionFeatures')

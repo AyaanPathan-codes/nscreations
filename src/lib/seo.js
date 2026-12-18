@@ -3,7 +3,10 @@
  * Pure functions that take the site content (src/data/content.js) as input, so both the app
  * and the build step (scripts/prerender.mjs) use exactly the same titles and descriptions.
  */
+import { termsByOccasion } from './packages.js'
+
 export const SITE = 'https://nscreations.in'
+export const TERMS_PATH = '/terms/'
 
 export function escapeHtml(s) {
   return String(s)
@@ -18,7 +21,7 @@ export function escapeHtml(s) {
 export const absolute = (url) => (/^https?:\/\//.test(url) ? url : `${SITE}/${String(url).replace(/^\.?\//, '')}`)
 
 /** Every page of the site, in sitemap order. */
-export function pages({ studio, categories, stories, journal }) {
+export function pages({ studio, categories, stories, journal, packages }) {
   const home = {
     path: '/',
     kind: 'home',
@@ -49,7 +52,16 @@ export function pages({ studio, categories, stories, journal }) {
     image: j.image,
     images: [j.image],
   }))
-  return [home, ...storyPages, ...journalPages]
+  const terms = packages && {
+    path: TERMS_PATH,
+    kind: 'terms',
+    name: 'Terms & conditions',
+    title: `Terms & Conditions | ${studio.name}`,
+    description: `Booking terms for ${studio.name} packages: advance payment, travel and accommodation, extra album pages and how long we keep your photos and videos.`,
+    image: studio.logo,
+    images: [],
+  }
+  return [home, ...storyPages, ...journalPages, ...(terms ? [terms] : [])]
 }
 
 /** JSON-LD script tag. `<` is escaped so text inside can never close the tag early. */
@@ -83,16 +95,17 @@ export function localBusiness({ studio, categories }) {
   }
 }
 
-/** Home › Stories/Journal › this page. */
+/** Home › Stories/Journal › this page (or Home › this page, for a page outside a section). */
 export function breadcrumbs(page) {
+  const steps = [
+    { name: 'Home', item: `${SITE}/` },
+    page.section && { name: page.section, item: `${SITE}/#${page.kind === 'story' ? 'work' : 'journal'}` },
+    { name: page.name, item: `${SITE}${page.path}` },
+  ].filter(Boolean)
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: page.section, item: `${SITE}/#${page.kind === 'story' ? 'work' : 'journal'}` },
-      { '@type': 'ListItem', position: 3, name: page.name, item: `${SITE}${page.path}` },
-    ],
+    itemListElement: steps.map((s, i) => ({ '@type': 'ListItem', position: i + 1, ...s })),
   }
 }
 
@@ -145,7 +158,7 @@ Sitemap: ${SITE}/sitemap.xml
  * replaces it with the same content, fully styled. Home has no photos here, so it never competes
  * with the hero video for bandwidth.
  */
-export function pageBody(page, { studio, categories, stories, journal, films = [] }) {
+export function pageBody(page, { studio, categories, stories, journal, films = [], packages }) {
   const e = escapeHtml
   const link = (href, text) => `<a href="${e(href)}">${e(text)}</a>`
   const list = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`
@@ -184,6 +197,20 @@ export function pageBody(page, { studio, categories, stories, journal, films = [
       ),
       `</article>`,
       `<p>Next story: ${link(`/stories/${next.slug}/`, next.title)}</p>`,
+      footer,
+    ].join('\n')
+  }
+  if (page.kind === 'terms') {
+    const t = termsByOccasion(packages.occasions)
+    return [
+      `<nav>${link('/', 'Home')}</nav>`,
+      `<article><h1>Terms &amp; conditions</h1>`,
+      `<h2>For every booking</h2>`,
+      list(t.common.map(e)),
+      `<h2>Package by package</h2>`,
+      ...t.occasions.map((o) => `<h3>${e(o.name)}</h3>${list(o.terms.map(e))}`),
+      `</article>`,
+      `<p>${link('/#packages', 'See our packages')}</p>`,
       footer,
     ].join('\n')
   }

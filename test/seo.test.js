@@ -48,6 +48,15 @@ const data = {
     },
   ],
 }
+const withTerms = {
+  ...data,
+  packages: {
+    occasions: [
+      { id: 'wedding', name: 'Wedding', terms: ['Travel <extra>', '70% advance'] },
+      { id: 'haldi', name: 'Haldi', terms: ['Travel <extra>'] },
+    ],
+  },
+}
 
 test('pages: home, every story and every journal article, with clean addresses', () => {
   const p = pages(data)
@@ -125,4 +134,21 @@ test('pageBody: real text and links for search engines, escaped', async () => {
   const a = pageBody(article, data)
   assert.match(a, /<h1>Working with one window<\/h1>/)
   assert.ok(a.includes('<p>Para.</p>'))
+})
+
+test('terms page: its own address, a two-step breadcrumb and the real terms for search engines', async () => {
+  const { pageBody } = await import('../src/lib/seo.js')
+  const p = pages(withTerms)
+  assert.equal(p.at(-1).path, '/terms/')
+  assert.equal(new Set(p.map((x) => x.title)).size, p.length)
+  assert.deepEqual(
+    breadcrumbs(p.at(-1)).itemListElement.map((x) => x.name),
+    ['Home', 'Terms & conditions'],
+  )
+  const b = pageBody(p.at(-1), withTerms)
+  assert.match(b, /<h1>Terms &amp; conditions<\/h1>/)
+  assert.ok(b.includes('<li>Travel &lt;extra&gt;</li>'))
+  assert.ok(b.includes('<h3>Wedding</h3>') && b.includes('<li>70% advance</li>'))
+  assert.ok(!b.includes('<h3>Haldi</h3>'), 'a package with nothing of its own is not listed')
+  assert.deepEqual(pages(data).map((x) => x.path).includes('/terms/'), false)
 })

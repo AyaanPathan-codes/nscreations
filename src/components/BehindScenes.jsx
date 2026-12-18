@@ -46,7 +46,7 @@ export function BehindScenes() {
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
         >
-          <div className="-mx-[clamp(20px,4vw,56px)] min-w-0 md:col-span-7 md:mx-0">
+          <div className="-mx-[clamp(20px,4vw,56px)] min-w-0 md:col-span-7 md:mx-0 md:translate-x-[clamp(24px,5vw,80px)]">
             <VideoCarousel clips={bts} slot={slot} playing={inView && !open && moving} onMove={move} onOpen={setOpen} />
           </div>
           <div className="md:col-span-4 md:col-start-9">

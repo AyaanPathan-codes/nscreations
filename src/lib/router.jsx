@@ -7,12 +7,14 @@ import { journal, stories } from '../data/content'
  */
 export const storyPath = (slug) => `/stories/${slug}/`
 export const journalPath = (slug) => `/journal/${slug}/`
+export const termsPath = '/terms/'
 const parse = () => {
   const p = window.location.pathname
   let m = p.match(/^\/stories\/([^/]+)\/?$/)
   if (m) return { page: 'story', slug: decodeURIComponent(m[1]) }
   m = p.match(/^\/journal\/([^/]+)\/?$/)
   if (m) return { page: 'journal', slug: decodeURIComponent(m[1]) }
+  if (/^\/terms\/?$/.test(p)) return { page: 'terms' }
   return { page: 'home' }
 }
 /** Old shared links (#story-x, #journal-x) move to the real address, or to the homepage if that page is gone. */
@@ -76,17 +78,28 @@ export function RouterProvider({ children }) {
     }
     requestAnimationFrame(tick)
   }, [route, jump])
+  // Scroll to a homepage section. Coming from another page, the homepage is still growing (sections and
+  // photos load in) while it scrolls, so re-measure and correct when the scroll ends until it lands.
   useEffect(() => {
-    if (route.page === 'home' && pending) {
-      const id = pending
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          const el = document.getElementById(id)
-          if (el) lenis ? lenis.scrollTo(el, { offset: -40, duration: 1.6 }) : el.scrollIntoView({ behavior: 'smooth' })
-        }),
-      )
-      setPending(null)
+    if (route.page !== 'home' || !pending) return
+    const id = pending
+    setPending(null)
+    let tries = 0
+    const land = (duration) => {
+      const el = document.getElementById(id)
+      if (!el) return tries++ < 60 && requestAnimationFrame(() => land(duration))
+      if (!lenis) return el.scrollIntoView({ behavior: 'smooth' })
+      lenis.resize()
+      lenis.scrollTo(el, {
+        offset: -40,
+        duration,
+        onComplete: () => {
+          const off = Math.abs(document.getElementById(id)?.getBoundingClientRect().top - 40)
+          if (off > 8 && tries++ < 8) land(0.6)
+        },
+      })
     }
+    requestAnimationFrame(() => requestAnimationFrame(() => land(1.6)))
   }, [route, pending, lenis])
   const open = useCallback(
     (path) => {
@@ -103,6 +116,7 @@ export function RouterProvider({ children }) {
   )
   const openStory = useCallback((slug) => open(storyPath(slug)), [open])
   const openJournal = useCallback((slug) => open(journalPath(slug)), [open])
+  const openTerms = useCallback(() => open(termsPath), [open])
   /** Leave a story and continue from exactly where the visitor was on the homepage. */
   const back = useCallback(() => {
     if (parse().page === 'home') return
@@ -128,7 +142,7 @@ export function RouterProvider({ children }) {
     },
     [lenis],
   )
-  return <Ctx.Provider value={{ route, openStory, openJournal, goHome, back }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ route, openStory, openJournal, openTerms, goHome, back }}>{children}</Ctx.Provider>
 }
 export const useNav = () => {
   const v = useContext(Ctx)

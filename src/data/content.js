@@ -244,17 +244,20 @@ export const services = [
  */
 const ADVANCE_70 = '70% advance to book, the rest after the event'
 const ADVANCE_80 = '80% advance to book'
-const TRAVEL = 'Travel and stay are charged extra'
+const TRAVEL = 'Travelling and accommodation are charged extra'
 const KEPT = 'All photos and videos are kept for 6 months after the event'
 const RAW_AFTER = 'Raw photos and videos are shared after payment'
 export const packages = {
-  // Extras a visitor can ask for in the builder. No price is shown: Nadeem quotes them.
+  // Extras a visitor can add in the builder. Prices from Nadeem (December 2026); one without a
+  // price shows "Price on request" and Nadeem quotes it.
   extras: [
-    { id: 'candid', name: 'Extra candid photographer (per day)' },
-    { id: 'cinema', name: 'Extra cinematographer (per day)' },
-    { id: 'drone', name: 'Drone (per day)' },
+    { id: 'tp', name: 'Extra traditional photographer (per day)', price: 6000 },
+    { id: 'tv', name: 'Extra traditional videographer (per day)', price: 6000 },
+    { id: 'candid', name: 'Extra candid photographer (per day)', price: 8000 },
+    { id: 'cinema', name: 'Extra cinematographer (per day)', price: 12000 },
+    { id: 'drone', name: 'Drone (per day)', price: 7000 },
     { id: 'day', name: 'Extra day of coverage' },
-    { id: 'reel', name: 'Instagram reel' },
+    { id: 'reel', name: 'Instagram reel', price: 1200 },
   ],
   occasions: [
     {
@@ -311,6 +314,31 @@ export const packages = {
             'Cinematic highlight film (up to 6 min)',
           ],
           covers: ['2 haldi', 'Sangeet', 'Wedding'],
+        },
+        {
+          // From Nadeem's message (December 2026). No days given, so none are shown.
+          name: 'Diamond',
+          price: 160000,
+          album: true,
+          team: [
+            ['tp', 2],
+            ['tv', 1],
+            ['cinema', 2],
+            ['drone', 1],
+          ],
+          gives: [
+            '50-page album, matt finish',
+            'Cinematic coverage from two angles: wide and close',
+            'Cinematic teaser',
+            'Cinematic highlight film (7 to 8 min)',
+            '2 wedding reels (15 to 30 sec)',
+            'Couple interview video',
+            'Mini album',
+            'Calendar',
+            'Family photo frame',
+            'Couple photo frame',
+            'Wooden pen drive with the couple’s names',
+          ],
         },
       ],
     },
@@ -497,7 +525,7 @@ export const packages = {
       terms: [
         TRAVEL,
         'Raw photos and videos are shared after full payment',
-        'All photos and videos are kept for 6 months after the event',
+        KEPT,
         '70% advance to book',
         'A surprise gift from NS Creations',
       ],
@@ -630,7 +658,7 @@ export const journal = [
   },
 ]
 export const images = {
-  philosophy: p(5076),
+  philosophy: p(8413),
   portrait: media('misc/about-portrait.webp'), // Nadeem behind the camera (main)
   bts1: media('misc/bts-1.webp'), // Nadeem with a client
   experience: [p(3421), p(7799), p(9409)],

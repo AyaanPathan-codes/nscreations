@@ -71,7 +71,7 @@ export function Philosophy() {
           </Reveal>
         </div>
         <div className="md:col-span-6 md:col-start-7 md:mt-24">
-          <Photo src={images.philosophy} alt="A bride and groom with a ring, lit by a single window" ratio="4 / 5" />
+          <Photo src={images.philosophy} alt="A bride resting her head against the groom's as he holds her close" ratio="4 / 5" />
         </div>
       </div>
     </section>

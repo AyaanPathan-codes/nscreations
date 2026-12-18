@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react'
 import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring, useMotionValue } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { studio } from '../data/content'
-import { useNav } from '../lib/router'
+import { termsPath, useNav } from '../lib/router'
 import { cn, ease } from '../lib/utils'
 import { SocialLinks } from './SocialLinks'
 const links = [
@@ -11,6 +11,7 @@ const links = [
   ['Wedding Films', 'films'],
   ['The Experience', 'experience'],
   ['Our Services', 'services'],
+  ['Packages', 'packages'],
   ['Our Studio', 'about'],
   ['Reviews', 'reviews'],
   ['Journal', 'journal'],
@@ -91,9 +92,9 @@ export function Nav() {
         <button type="button" onClick={() => goHome('top')} aria-label="NS Creations, home">
           <Logo />
         </button>
-        <nav aria-label="Primary" className="hidden items-center gap-5 text-sm font-medium tracking-[.04em] xl:gap-8 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-3.5 text-[13px] font-medium tracking-[.03em] lg:flex xl:gap-8 xl:text-sm xl:tracking-[.04em]">
           {links.map(([l, id]) => (
-            <button key={id} type="button" onClick={() => go(id)} className="group relative py-2">
+            <button key={id} type="button" onClick={() => go(id)} className="group relative whitespace-nowrap py-2">
               {l}
               <span className="absolute inset-x-0 bottom-1 h-px origin-right scale-x-0 bg-ink transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100" />
             </button>
@@ -237,7 +238,7 @@ export function Cursor() {
 }
 /* ── Footer ────────────────────────────────────────────── */
 export function Footer() {
-  const { goHome } = useNav()
+  const { goHome, openTerms } = useNav()
   return (
     <footer className="pb-10 pt-24">
       <div className="wrap">
@@ -273,9 +274,21 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} {studio.name}. All rights reserved.
           </span>
-          <a href="#privacy" className="hover:opacity-60">
-            Privacy policy
-          </a>
+          <span className="flex gap-6">
+            <a
+              href={termsPath}
+              onClick={(e) => {
+                e.preventDefault()
+                openTerms()
+              }}
+              className="hover:opacity-60"
+            >
+              Terms &amp; conditions
+            </a>
+            <a href="#privacy" className="hover:opacity-60">
+              Privacy policy
+            </a>
+          </span>
         </div>
       </div>
     </footer>
