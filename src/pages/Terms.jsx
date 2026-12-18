@@ -29,16 +29,19 @@ export function TermsPage() {
         <Reveal className="md:col-span-3">
           <p className="label text-muted">For every booking</p>
         </Reveal>
-        <div role="list" className="md:col-span-8 md:col-start-5">
+        <ol className="md:col-span-8 md:col-start-5">
           {common.map((t, i) => (
-            <Reveal key={t} delay={Math.min(i, 3) * 0.06}>
-              <div role="listitem" className="serif flex gap-6 border-b border-line py-5 text-[clamp(22px,2.2vw,32px)] leading-snug">
-                <span className="label mt-3 w-6 shrink-0 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                {t}
-              </div>
+            <Reveal
+              as="li"
+              key={t}
+              delay={Math.min(i, 3) * 0.06}
+              className="serif flex gap-6 border-b border-line py-5 text-[clamp(22px,2.2vw,32px)] leading-snug"
+            >
+              <span className="label mt-3 w-6 shrink-0 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              {t}
             </Reveal>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="wrap grid grid-cols-1 gap-10 border-t border-line py-[clamp(56px,8vw,112px)] md:grid-cols-12">

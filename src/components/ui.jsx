@@ -2,9 +2,11 @@ import { m, useInView, useScroll, useTransform } from 'motion/react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { cn, ease, srcSet } from '../lib/utils'
 /** Text/blocks rise in when scrolled into view. */
-export function Reveal({ children, delay = 0, className, y = 48 }) {
+/** as="li" (or another tag) when it sits inside a list, so the list stays valid HTML. */
+export function Reveal({ children, delay = 0, className, y = 48, as = 'div' }) {
+  const Tag = m[as]
   return (
-    <m.div
+    <Tag
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -12,7 +14,7 @@ export function Reveal({ children, delay = 0, className, y = 48 }) {
       transition={{ duration: 1.1, ease, delay }}
     >
       {children}
-    </m.div>
+    </Tag>
   )
 }
 /** Headline that reveals line by line from behind a mask. */

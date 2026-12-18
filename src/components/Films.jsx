@@ -4,6 +4,7 @@ import { Play, Volume2, VolumeX, X } from 'lucide-react'
 import { AnimatePresence, m, useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { films } from '../data/content'
+import { useEngaged, quietDevice } from '../lib/engaged'
 import { ease } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 /**
@@ -44,28 +45,40 @@ export function Films() {
     </section>
   )
 }
+/**
+ * The card shows its poster. The video itself (tens of MB on R2) is only attached when it is about to
+ * play: the big film once it is on screen after the visitor has scrolled (desktop only), a small film
+ * while a mouse is over it, or any film when its sound is turned on. Phones never preview: a tap opens
+ * the player. If the video fails to load, the poster simply stays.
+ */
 function FilmCard({ film, big, onOpen }) {
   const ref = useRef(null)
   const box = useRef(null)
   const inView = useInView(box, { margin: '-20% 0px' })
+  const engaged = useEngaged()
   const [muted, setMuted] = useState(true)
   const [hover, setHover] = useState(false)
-  const shouldPlay = big ? inView : inView && hover
+  const [soundAsked, setSoundAsked] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const preview = !quietDevice() && engaged && (big ? inView : inView && hover)
+  const shouldPlay = !failed && inView && (preview || soundAsked)
+  const [armed, setArmed] = useState(false) // once attached, keep it, so it doesn't download twice
+  useEffect(() => {
+    if (shouldPlay) setArmed(true)
+  }, [shouldPlay])
   useEffect(() => {
     const v = ref.current
     if (!v) return
     if (shouldPlay) v.play().catch(() => {})
     else v.pause()
-  }, [shouldPlay])
-  const toggleSound = async () => {
-    const v = ref.current
-    if (!v) return
-    v.muted = !muted
+  }, [shouldPlay, armed])
+  const toggleSound = () => {
+    setSoundAsked(true)
     setMuted(!muted)
-    try {
-      await v.play()
-    } catch {
-      /* playback refused */
+    const v = ref.current
+    if (v) {
+      v.muted = muted ? false : true
+      v.play().catch(() => {})
     }
   }
   return (
@@ -86,16 +99,34 @@ function FilmCard({ film, big, onOpen }) {
         aria-label={`Watch ${film.title} with sound`}
         className="block w-full"
       >
-        <video
-          ref={ref}
-          src={film.src}
-          poster={film.poster}
-          muted
-          loop
-          playsInline
-          preload={film.poster ? 'none' : 'metadata'}
-          className={`w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03] ${big ? 'aspect-video md:aspect-[21/9]' : 'aspect-video'}`}
-        />
+        <span
+          className={`relative block w-full overflow-hidden bg-[#1f1a19] ${big ? 'aspect-video md:aspect-[21/9]' : 'aspect-video'}`}
+        >
+          {film.poster && (
+            <img
+              src={film.poster}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="1280"
+              height="720"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03]"
+            />
+          )}
+          {armed && !failed && (
+            <video
+              ref={ref}
+              src={film.src}
+              poster={film.poster}
+              muted={muted}
+              loop
+              playsInline
+              preload="none"
+              onError={() => setFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03]"
+            />
+          )}
+        </span>
       </button>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 bg-[linear-gradient(to_top,rgba(18,15,14,.6),transparent)] p-[clamp(16px,2.5vw,36px)] text-[#F6F2EC]">
         <div>
@@ -129,6 +160,44 @@ function FilmCard({ film, big, onOpen }) {
     </m.div>
   )
 }
+/** The film with controls; if it can't be loaded (network or R2 down), the poster with a way to retry. */
+function PlayerVideo({ film }) {
+  const [attempt, setAttempt] = useState(0)
+  const [failed, setFailed] = useState(false)
+  if (failed)
+    return (
+      <div className="relative flex aspect-video w-full max-w-6xl items-center justify-center overflow-hidden bg-black">
+        {film.poster && (
+          <img src={film.poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+        )}
+        <div role="alert" className="relative flex flex-col items-center gap-5 px-6 text-center">
+          <p className="serif text-[clamp(24px,3vw,36px)]">This film couldn&apos;t load right now.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false)
+              setAttempt(attempt + 1)
+            }}
+            className="label rounded-full border border-[#F6F2EC]/50 px-6 py-3 transition hover:bg-[#F6F2EC]/10"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  return (
+    <video
+      key={attempt}
+      src={film.src}
+      poster={film.poster}
+      controls
+      autoPlay
+      playsInline
+      onError={() => setFailed(true)}
+      className="max-h-[80vh] w-full max-w-6xl bg-black"
+    />
+  )
+}
 /** Full-screen player with sound (also used by Behind the scenes). */
 export function FilmPlayer({ film, onClose }) {
   const lenis = useLenis()
@@ -160,14 +229,7 @@ export function FilmPlayer({ film, onClose }) {
                 transition={{ duration: 0.6, ease }}
               >
                 <Dialog.Title className="sr-only">{film.title}</Dialog.Title>
-                <video
-                  src={film.src}
-                  poster={film.poster}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="max-h-[80vh] w-full max-w-6xl bg-black"
-                />
+                <PlayerVideo film={film} />
                 <p className="label mt-5 text-[#F6F2EC]/70">{film.meta}</p>
                 <Dialog.Close
                   className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center rounded-full border border-[#F6F2EC]/40"

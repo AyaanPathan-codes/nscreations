@@ -8,7 +8,8 @@ import { mediaUrl } from '../utils/media'
 const p = (id) => media(`photos/${id}-lg.webp`)
 export const studio = {
   name: 'NS Creations',
-  logo: media('brand/logo.webp'),
+  logo: media('brand/logo.webp'), // 360px: footer, Google, share previews
+  logoSm: media('brand/logo-sm.webp'), // 112px: menu bar and estimate card
   introLogo: media('brand/logo-intro.webp'), // opening screen logo, baked onto the intro's #131212 background (made from logo-intro.png)
   statement: 'Wedding photography and films for couples who care how their story is told.',
   email: 'info@nscreations.in', // replace with the studio's email
@@ -147,8 +148,9 @@ export const films = [
     src: film('Kedar-Shivani Wedding-Teaser Film.mp4'),
     poster: media('films/kedar-shivani-poster.webp'),
   },
-  { title: 'NS Creations', meta: 'Studio teaser', src: film('Ns-Teaser(1).mp4') },
-  { title: 'NS Creations', meta: 'Studio teaser 03', src: film('Ns-Teaser-03.mp4') },
+  // Posters are real frames taken from each film (Ns-Teaser-03 opens on black, so a frame from the middle).
+  { title: 'NS Creations', meta: 'Studio teaser', src: film('Ns-Teaser(1).mp4'), poster: media('films/ns-teaser-1-poster.webp') },
+  { title: 'NS Creations', meta: 'Studio teaser 03', src: film('Ns-Teaser-03.mp4'), poster: media('films/ns-teaser-03-poster.webp') },
 ]
 /**
  * Behind the scenes clips. PLACEHOLDER TEXT: replace meta, title and text with the real stories.
@@ -657,6 +659,58 @@ export const journal = [
     ],
   },
 ]
+/**
+ * Privacy policy (/privacy/). Written from what the site actually does (December 2026): the enquiry
+ * form goes through our Cloudflare Worker to email and Telegram; no analytics or tracking cookies;
+ * the theme choice is kept in the visitor's browser; fonts are served from this site.
+ * If any of that changes (e.g. Google Analytics is added), update this text and the date.
+ */
+export const privacy = {
+  updated: '18 December 2026',
+  sections: [
+    {
+      title: 'What we collect',
+      text: [
+        'When you send the enquiry form, we receive what you type in it: your names, email, mobile number, wedding date and location, the type of celebration and service, the package you chose and your message.',
+        'If you message us on WhatsApp instead, we receive what you send there.',
+      ],
+    },
+    {
+      title: 'How we use it',
+      text: [
+        'Only to reply to your enquiry, plan your shoot and keep in touch about your booking. We never sell your details or share them with anyone for marketing.',
+      ],
+    },
+    {
+      title: 'Where it goes',
+      text: [
+        'The form is sent through Cloudflare, which hosts this website, straight to our own email and messaging app. WhatsApp messages are handled by WhatsApp under its own privacy policy.',
+      ],
+    },
+    {
+      title: 'Cookies and tracking',
+      text: [
+        'This website does not use analytics, advertising or tracking cookies. It only remembers whether you picked the light or dark look, and that choice stays in your own browser.',
+      ],
+    },
+    {
+      title: 'Photos on this website',
+      text: [
+        'The photos and films here are from our own shoots. If you appear in one and would like it taken down, tell us and we will remove it.',
+      ],
+    },
+    {
+      title: 'Your choices',
+      text: [
+        `You can ask us at any time what details we hold about you, or ask us to correct or delete them. Write to ${studio.email} or call ${studio.phone}.`,
+      ],
+    },
+    {
+      title: 'Changes',
+      text: ['If we change how we handle your details, we will update this page and the date at the top.'],
+    },
+  ],
+}
 export const images = {
   philosophy: p(8413),
   portrait: media('misc/about-portrait.webp'), // Nadeem behind the camera (main)

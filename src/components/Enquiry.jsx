@@ -1,19 +1,33 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MessageCircle } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { services, studio } from '../data/content'
-import { isFutureDate, isMobile, onPackagePicked, onServicePicked, pickPackage, sendEnquiry, tomorrow } from '../lib/enquiry'
+import {
+  isFutureDate,
+  isMobile,
+  onPackagePicked,
+  onServicePicked,
+  pickPackage,
+  sendEnquiry,
+  tomorrow,
+} from '../lib/enquiry'
 import { ease } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 /* ── Enquiry ───────────────────────────────────────────── */
 const schema = z.object({
   name: z.string().trim().min(2, 'Please tell us your names'),
   email: z.string().trim().email('Please enter a valid email'),
-  phone: z.string().trim().refine(isMobile, 'Please enter your country code and full mobile number, like +91 98765 43210'),
-  date: z.string().min(1, 'Please add your wedding date').refine((v) => !v || isFutureDate(v), 'Please choose a date after today'),
+  phone: z
+    .string()
+    .trim()
+    .refine(isMobile, 'Please enter your country code and full mobile number, like +91 98765 43210'),
+  date: z
+    .string()
+    .min(1, 'Please add your wedding date')
+    .refine((v) => !v || isFutureDate(v), 'Please choose a date after today'),
   location: z.string().trim().min(2, 'Where will you celebrate?'),
   type: z.string(),
   service: z.string(),
@@ -26,10 +40,18 @@ function F({ id, label, children, err, wide }) {
       <label htmlFor={id} className="label text-muted">
         {label}
       </label>
-      {children}
+      {/* Mark the field invalid and point it at its message, so screen readers announce the error. */}
+      {isValidElement(children)
+        ? cloneElement(children, {
+            'aria-invalid': err ? true : undefined,
+            'aria-describedby': err ? `${id}-error` : undefined,
+          })
+        : children}
       <AnimatePresence>
         {err && (
           <m.p
+            id={`${id}-error`}
+            role="alert"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -57,7 +79,10 @@ export default function Enquiry() {
   // A package chosen in the Packages section comes along with the enquiry.
   const [pack, setPack] = useState(null)
   useEffect(() => onPackagePicked(setPack), [])
+  const busy = useRef(false) // Enter pressed again while sending must not send it twice
   const onSubmit = async (v) => {
+    if (busy.current) return
+    busy.current = true
     const text = [
       'Hi NS Creations, I would like to enquire about my wedding.',
       `Names: ${v.name}`,
@@ -69,9 +94,15 @@ export default function Enquiry() {
       v.service && `Interested in: ${v.service}`,
       pack && `Package: ${pack}`,
       v.message && `Message: ${v.message}`,
-    ].filter(Boolean).join('\n')
+    ]
+      .filter(Boolean)
+      .join('\n')
     setWaLink(`https://wa.me/${studio.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`)
-    setSent((await sendEnquiry({ ...v, package: pack ?? '' })) ? 'sent' : 'whatsapp')
+    try {
+      setSent((await sendEnquiry({ ...v, package: pack ?? '' })) ? 'sent' : 'whatsapp')
+    } finally {
+      busy.current = false
+    }
   }
   return (
     <section id="enquire" className="bg-bg2 py-[clamp(96px,12vw,180px)]">
@@ -113,7 +144,7 @@ export default function Enquiry() {
                 </p>
                 <p className="mt-4 text-muted">
                   {sent === 'sent'
-                    ? "We have your enquiry. Expect a personal reply within two days. You can also message us on WhatsApp, with your details already filled in."
+                    ? 'We have your enquiry. Expect a personal reply within two days. You can also message us on WhatsApp, with your details already filled in.'
                     : "We couldn't send your enquiry from here. Please send it to us on WhatsApp instead. Your details are already filled in."}
                 </p>
                 <a href={waLink} className="mt-8 inline-flex h-14 items-center gap-3 bg-btn px-8 text-btn-ink">
@@ -179,7 +210,14 @@ export default function Enquiry() {
                 <F id="f-msg" label="Tell us about your day" wide>
                   <textarea id="f-msg" rows={4} className="field resize-y" {...register('message')} />
                 </F>
-                <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                <input
+                  {...register('website')}
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="sm:col-span-2">
                   <button
                     type="submit"

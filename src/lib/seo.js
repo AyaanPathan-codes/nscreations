@@ -7,6 +7,7 @@ import { termsByOccasion } from './packages.js'
 
 export const SITE = 'https://nscreations.in'
 export const TERMS_PATH = '/terms/'
+export const PRIVACY_PATH = '/privacy/'
 
 export function escapeHtml(s) {
   return String(s)
@@ -21,7 +22,7 @@ export function escapeHtml(s) {
 export const absolute = (url) => (/^https?:\/\//.test(url) ? url : `${SITE}/${String(url).replace(/^\.?\//, '')}`)
 
 /** Every page of the site, in sitemap order. */
-export function pages({ studio, categories, stories, journal, packages }) {
+export function pages({ studio, categories, stories, journal, packages, privacy }) {
   const home = {
     path: '/',
     kind: 'home',
@@ -61,7 +62,16 @@ export function pages({ studio, categories, stories, journal, packages }) {
     image: studio.logo,
     images: [],
   }
-  return [home, ...storyPages, ...journalPages, ...(terms ? [terms] : [])]
+  const privacyPage = privacy && {
+    path: PRIVACY_PATH,
+    kind: 'privacy',
+    name: 'Privacy policy',
+    title: `Privacy Policy | ${studio.name}`,
+    description: `How ${studio.name} uses the details you send through the enquiry form, and what this website does and doesn't collect.`,
+    image: studio.logo,
+    images: [],
+  }
+  return [home, ...storyPages, ...journalPages, ...(terms ? [terms] : []), ...(privacyPage ? [privacyPage] : [])]
 }
 
 /** JSON-LD script tag. `<` is escaped so text inside can never close the tag early. */
@@ -69,7 +79,7 @@ export const jsonLd = (obj) =>
   `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`
 
 /** The studio as a local business (homepage only). No star rating: Google does not allow self-tagged reviews. */
-export function localBusiness({ studio, categories }) {
+export function localBusiness({ studio, categories, services = [] }) {
   const parts = studio.address.split(',').map((x) => x.trim())
   const [region, postalCode] = parts.at(-1).split(/\s+(?=\d{6}$)/)
   return {
@@ -92,6 +102,35 @@ export function localBusiness({ studio, categories }) {
     },
     areaServed: [studio.basedIn, studio.serves],
     sameAs: [studio.instagram, studio.facebook, studio.youtube].filter(Boolean),
+    // What the studio offers, without prices (prices are per package and confirmed on enquiry).
+    ...(services.length && {
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Photography and film services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.text, areaServed: studio.basedIn },
+        })),
+      },
+    }),
+  }
+}
+
+/** A journal page as an article. No dates: the articles don't have real publish dates yet. */
+export function article(page, { studio }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: page.name,
+    description: page.description,
+    image: absolute(page.image),
+    mainEntityOfPage: `${SITE}${page.path}`,
+    author: { '@type': 'Organization', name: studio.name, url: `${SITE}/` },
+    publisher: {
+      '@type': 'Organization',
+      name: studio.name,
+      logo: { '@type': 'ImageObject', url: absolute(studio.logo) },
+    },
   }
 }
 
@@ -128,7 +167,8 @@ export function headTags(page, data) {
     `<meta property="og:locale" content="en_IN" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     page.kind === 'home' ? jsonLd(localBusiness(data)) : jsonLd(breadcrumbs(page)),
-  ]
+    page.kind === 'journal' && jsonLd(article(page, data)),
+  ].filter(Boolean)
   return tags.join('\n    ')
 }
 
@@ -158,7 +198,7 @@ Sitemap: ${SITE}/sitemap.xml
  * replaces it with the same content, fully styled. Home has no photos here, so it never competes
  * with the hero video for bandwidth.
  */
-export function pageBody(page, { studio, categories, stories, journal, films = [], packages }) {
+export function pageBody(page, { studio, categories, stories, journal, films = [], packages, privacy }) {
   const e = escapeHtml
   const link = (href, text) => `<a href="${e(href)}">${e(text)}</a>`
   const list = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`
@@ -211,6 +251,16 @@ export function pageBody(page, { studio, categories, stories, journal, films = [
       ...t.occasions.map((o) => `<h3>${e(o.name)}</h3>${list(o.terms.map(e))}`),
       `</article>`,
       `<p>${link('/#packages', 'See our packages')}</p>`,
+      footer,
+    ].join('\n')
+  }
+  if (page.kind === 'privacy') {
+    return [
+      `<nav>${link('/', 'Home')}</nav>`,
+      `<article><h1>Privacy policy</h1>`,
+      `<p>Last updated ${e(privacy.updated)}</p>`,
+      ...privacy.sections.map((s) => `<h2>${e(s.title)}</h2>${s.text.map((t) => `<p>${e(t)}</p>`).join('')}`),
+      `</article>`,
       footer,
     ].join('\n')
   }

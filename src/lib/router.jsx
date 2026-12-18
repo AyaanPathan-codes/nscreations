@@ -8,6 +8,7 @@ import { journal, stories } from '../data/content'
 export const storyPath = (slug) => `/stories/${slug}/`
 export const journalPath = (slug) => `/journal/${slug}/`
 export const termsPath = '/terms/'
+export const privacyPath = '/privacy/'
 const parse = () => {
   const p = window.location.pathname
   let m = p.match(/^\/stories\/([^/]+)\/?$/)
@@ -15,6 +16,7 @@ const parse = () => {
   m = p.match(/^\/journal\/([^/]+)\/?$/)
   if (m) return { page: 'journal', slug: decodeURIComponent(m[1]) }
   if (/^\/terms\/?$/.test(p)) return { page: 'terms' }
+  if (/^\/privacy\/?$/.test(p)) return { page: 'privacy' }
   return { page: 'home' }
 }
 /** Old shared links (#story-x, #journal-x) move to the real address, or to the homepage if that page is gone. */
@@ -117,6 +119,7 @@ export function RouterProvider({ children }) {
   const openStory = useCallback((slug) => open(storyPath(slug)), [open])
   const openJournal = useCallback((slug) => open(journalPath(slug)), [open])
   const openTerms = useCallback(() => open(termsPath), [open])
+  const openPrivacy = useCallback(() => open(privacyPath), [open])
   /** Leave a story and continue from exactly where the visitor was on the homepage. */
   const back = useCallback(() => {
     if (parse().page === 'home') return
@@ -142,10 +145,33 @@ export function RouterProvider({ children }) {
     },
     [lenis],
   )
-  return <Ctx.Provider value={{ route, openStory, openJournal, openTerms, goHome, back }}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={{ route, openStory, openJournal, openTerms, openPrivacy, goHome, back }}>
+      {children}
+    </Ctx.Provider>
+  )
 }
 export const useNav = () => {
   const v = useContext(Ctx)
   if (!v) throw new Error('useNav outside RouterProvider')
   return v
+}
+/**
+ * A real link to another page (search engines follow it; ctrl/cmd-click and "open in new tab" work),
+ * that opens the page in-app on a plain click.
+ */
+export function PageLink({ href, onOpen, children, ...rest }) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        onOpen()
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  )
 }

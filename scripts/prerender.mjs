@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 const root = join(import.meta.dirname, '..')
 const dist = join(root, 'dist')
 const seo = await import(pathToFileURL(join(root, 'node_modules/.prerender/seo-entry.js')).href)
-const data = { studio: seo.studio, categories: seo.categories, stories: seo.stories, journal: seo.journal, films: seo.films, packages: seo.packages }
+const data = { studio: seo.studio, categories: seo.categories, stories: seo.stories, journal: seo.journal, films: seo.films, packages: seo.packages, privacy: seo.privacy, services: seo.services }
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 const write = (path, text) => {

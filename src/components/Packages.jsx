@@ -287,7 +287,7 @@ function Estimate({ q, onEnquire }) {
       className="bg-[#FBFAF3] p-[clamp(22px,2.2vw,32px)] text-[#2F3329] shadow-[0_24px_60px_-30px_rgba(0,0,0,.45)] lg:sticky lg:top-24"
     >
       <div className="flex items-start justify-between gap-4">
-        <img src={studio.logo} alt="" className="h-12 w-auto" />
+        <img src={studio.logoSm} alt="" width="118" height="112" loading="lazy" className="h-12 w-auto" />
         <p className="label pt-1 text-[#545A47]">Estimate</p>
       </div>
       <h4 className="serif mt-4 text-3xl leading-tight">{q.name}</h4>

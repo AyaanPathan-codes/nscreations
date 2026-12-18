@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react'
 import { m } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useEngaged } from '../lib/engaged'
 import { cn, ease } from '../lib/utils'
 /** Position in an endless row → which clip sits there (…3, 0, 1, 2, 3, 0…). */
 export const clipAt = (slot, count) => ((slot % count) + count) % count
@@ -21,7 +22,10 @@ export function VideoCarousel({ clips, slot, playing, onMove, onOpen }) {
       <div
         aria-hidden="true"
         className="absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse 50% 50% at center, rgba(214,168,92,.85), rgba(194,145,70,.42) 55%, transparent)' }}
+        style={{
+          background:
+            'radial-gradient(ellipse 50% 50% at center, rgba(214,168,92,.85), rgba(194,145,70,.42) 55%, transparent)',
+        }}
       />
       <m.div
         drag="x"
@@ -66,12 +70,21 @@ export function VideoCarousel({ clips, slot, playing, onMove, onOpen }) {
 }
 function Card({ clip, active, playing, onClick }) {
   const ref = useRef(null)
+  // The clip is attached only once it should play and the visitor has started scrolling, so loading the
+  // page downloads no video. A clip that fails to load leaves its still in place.
+  const engaged = useEngaged()
+  const [failed, setFailed] = useState(false)
+  const show = active && engaged && !failed
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (show && playing) setArmed(true)
+  }, [show, playing])
   useEffect(() => {
     const v = ref.current
     if (!v) return
     if (playing) v.play().catch(() => {})
     else v.pause()
-  }, [active, playing])
+  }, [active, playing, armed])
   return (
     <button
       type="button"
@@ -82,9 +95,26 @@ function Card({ clip, active, playing, onClick }) {
       aria-label={`Watch “${clip.title}” with sound`}
       className="relative block h-full w-full overflow-hidden rounded-2xl bg-[#1f1a19] text-left"
     >
-      <img src={clip.poster} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
-      {active && (
-        <video ref={ref} src={clip.src} poster={clip.poster} muted loop playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
+      <img
+        src={clip.poster}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      {show && armed && (
+        <video
+          ref={ref}
+          src={clip.src}
+          poster={clip.poster}
+          muted
+          loop
+          playsInline
+          preload="none"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       )}
       <span
         className={cn(

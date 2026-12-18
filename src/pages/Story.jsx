@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { AnimatePresence, m, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { stories } from '../data/content'
-import { useNav } from '../lib/router'
+import { PageLink, storyPath, useNav } from '../lib/router'
 import { ease, sized, srcSet } from '../lib/utils'
 import { MaskText, Reveal } from '../components/ui'
 export function StoryPage({ slug }) {
@@ -34,11 +34,7 @@ export function StoryPage({ slug }) {
         />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(18,15,14,.6),rgba(18,15,14,.05)_60%)]" />
         <m.div style={{ opacity: fade }} className="wrap absolute inset-x-0 bottom-0 pb-[8vh] text-[#F6F2EC]">
-          <button
-            type="button"
-            onClick={back}
-            className="link mb-10 inline-flex items-center gap-2 text-[#F6F2EC]"
-          >
+          <button type="button" onClick={back} className="link mb-10 inline-flex items-center gap-2 text-[#F6F2EC]">
             <ArrowLeft size={14} /> Back
           </button>
           <p className="label text-[#F6F2EC]/80">{story.kind}</p>
@@ -108,9 +104,9 @@ export function StoryPage({ slug }) {
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => openStory(next.slug)}
+      <PageLink
+        href={storyPath(next.slug)}
+        onOpen={() => openStory(next.slug)}
         className="group relative block h-[70svh] w-full overflow-hidden text-left"
         data-cursor="Next"
       >
@@ -128,7 +124,7 @@ export function StoryPage({ slug }) {
           <p className="label text-[#F6F2EC]/80">Next story</p>
           <p className="serif mt-3 text-[clamp(48px,7vw,110px)] leading-none">{next.title}</p>
         </div>
-      </button>
+      </PageLink>
 
       <Lightbox images={story.gallery} index={open} onIndex={setOpen} title={story.title} />
     </article>

@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react'
 import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring, useMotionValue } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { studio } from '../data/content'
-import { termsPath, useNav } from '../lib/router'
+import { privacyPath, termsPath, useNav } from '../lib/router'
 import { cn, ease } from '../lib/utils'
 import { SocialLinks } from './SocialLinks'
 const links = [
@@ -17,7 +17,11 @@ const links = [
   ['Journal', 'journal'],
 ]
 export function Logo({ big }) {
-  return <img src={studio.logo} alt="NS Creations" className={cn('w-auto', big ? 'h-28' : 'h-12')} />
+  return big ? (
+    <img src={studio.logo} alt="NS Creations" width="360" height="342" loading="lazy" decoding="async" className="h-28 w-auto" />
+  ) : (
+    <img src={studio.logoSm} alt="NS Creations" width="118" height="112" className="h-12 w-auto" />
+  )
 }
 /* ── Theme ─────────────────────────────────────────────── */
 export function useTheme() {
@@ -238,7 +242,7 @@ export function Cursor() {
 }
 /* ── Footer ────────────────────────────────────────────── */
 export function Footer() {
-  const { goHome, openTerms } = useNav()
+  const { goHome, openTerms, openPrivacy } = useNav()
   return (
     <footer className="pb-10 pt-24">
       <div className="wrap">
@@ -285,7 +289,14 @@ export function Footer() {
             >
               Terms &amp; conditions
             </a>
-            <a href="#privacy" className="hover:opacity-60">
+            <a
+              href={privacyPath}
+              onClick={(e) => {
+                e.preventDefault()
+                openPrivacy()
+              }}
+              className="hover:opacity-60"
+            >
               Privacy policy
             </a>
           </span>

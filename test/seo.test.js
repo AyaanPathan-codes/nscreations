@@ -152,3 +152,41 @@ test('terms page: its own address, a two-step breadcrumb and the real terms for 
   assert.ok(!b.includes('<h3>Haldi</h3>'), 'a package with nothing of its own is not listed')
   assert.deepEqual(pages(data).map((x) => x.path).includes('/terms/'), false)
 })
+
+test('privacy page: its own address, a two-step breadcrumb and its text for search engines', async () => {
+  const { pageBody } = await import('../src/lib/seo.js')
+  const withPrivacy = {
+    ...data,
+    privacy: {
+      updated: '18 December 2026',
+      sections: [{ title: 'What we <collect>', text: ['Your names & email.'] }],
+    },
+  }
+  const p = pages(withPrivacy)
+  const page = p.find((x) => x.path === '/privacy/')
+  assert.ok(page)
+  assert.equal(new Set(p.map((x) => x.title)).size, p.length)
+  assert.deepEqual(
+    breadcrumbs(page).itemListElement.map((x) => x.name),
+    ['Home', 'Privacy policy'],
+  )
+  const b = pageBody(page, withPrivacy)
+  assert.match(b, /<h1>Privacy policy<\/h1>/)
+  assert.ok(b.includes('<h2>What we &lt;collect&gt;</h2>'))
+  assert.ok(b.includes('<p>Your names &amp; email.</p>'))
+  assert.ok(b.includes('18 December 2026'))
+  assert.equal(pages(data).some((x) => x.path === '/privacy/'), false)
+})
+
+test('journal pages carry Article data; the homepage lists the services the studio offers', () => {
+  const withServices = { ...data, services: [{ title: 'Wedding Films', text: 'A cinematic film.' }] }
+  const [home, , article] = pages(withServices)
+  const a = headTags(article, withServices)
+  assert.match(a, /"@type":"Article"/)
+  assert.match(a, /"headline":"Working with one window"/)
+  assert.match(a, /"publisher":\{"@type":"Organization","name":"NS Creations"/)
+  const h = headTags(home, withServices)
+  assert.match(h, /"hasOfferCatalog":\{"@type":"OfferCatalog"/)
+  assert.match(h, /"itemOffered":\{"@type":"Service","name":"Wedding Films","description":"A cinematic film\."/)
+  assert.doesNotMatch(h, /"price"/)
+})

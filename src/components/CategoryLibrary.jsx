@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { categories } from '../data/content'
-import { ease } from '../lib/utils'
+import { cn, ease } from '../lib/utils'
 /** Full-screen collection viewer: a native snap-scroller of every photo in one category. */
 /** start: which photo to show first (0 = the first one). */
 export function CategoryLibrary({ index, onIndex, start = 0 }) {
@@ -52,6 +52,7 @@ function Library({ index, onIndex, start }) {
   }
   useEffect(() => {
     setCurrent(start)
+    parked.current = null
     pending.current = start
     if (start === 0) track.current?.scrollTo({ left: 0 })
     else if (track.current?.children[start]?.querySelector('img')?.complete) {
@@ -65,13 +66,38 @@ function Library({ index, onIndex, start }) {
       pending.current = 0
     }
   }
+  // Set while an arrow press is scrolling the row, so the counter shows the photo the visitor asked for.
+  // When photos are small, several of them share one scroll position (or the row can't move at all),
+  // so the counter can't be worked out from the scroll position alone.
+  const driving = useRef(false)
+  const parked = useRef(null) // where the last arrow press left the row; the counter holds while it stays there
   const go = (i) => {
+    const el = track.current
     const n = Math.max(0, Math.min(cat.photos.length - 1, i))
-    track.current?.children[n]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    const c = el?.children[n]
+    setCurrent(n)
+    if (!el || !c) return
+    const max = el.scrollWidth - el.clientWidth
+    const left = Math.max(0, Math.min(max, c.offsetLeft + c.offsetWidth / 2 - el.clientWidth / 2))
+    parked.current = left
+    if (Math.abs(left - el.scrollLeft) < 1) return // already there: only the counter moves
+    driving.current = true
+    clearTimeout(driving.timer) // backup for browsers that never send "scroll ended" (older Safari)
+    driving.timer = setTimeout(onScrollEnd, 1000)
+    el.scrollTo({ left, behavior: 'smooth' })
+  }
+  const onScrollEnd = () => {
+    driving.current = false
   }
   const onScroll = () => {
     const el = track.current
-    if (!el) return
+    if (!el || driving.current) return
+    if (parked.current !== null && Math.abs(el.scrollLeft - parked.current) < 2) return
+    parked.current = null // the visitor moved the row themselves
+    const max = el.scrollWidth - el.clientWidth
+    // At either end of the row, the end photo is the one being looked at.
+    if (el.scrollLeft <= 1) return setCurrent(0)
+    if (el.scrollLeft >= max - 1) return setCurrent(cat.photos.length - 1)
     const mid = el.scrollLeft + el.clientWidth / 2
     let best = 0,
       dist = Infinity
@@ -130,6 +156,7 @@ function Library({ index, onIndex, start }) {
       <div
         ref={track}
         onScroll={onScroll}
+        onScrollEnd={onScrollEnd}
         tabIndex={0}
         aria-label={`${cat.name} photos`}
         className="noscroll mt-auto flex snap-x snap-mandatory gap-5 overflow-x-auto px-[clamp(20px,8vw,160px)] py-6 outline-none [scrollbar-width:none]"
@@ -146,7 +173,10 @@ function Library({ index, onIndex, start }) {
               src={src}
               alt={`${cat.name}, photo ${i + 1}`}
               onLoad={() => onImgLoad(i)}
-              className="h-[min(58vh,70vw)] w-auto max-w-[84vw] object-cover"
+              className={cn(
+                'h-[min(58vh,70vw)] w-auto max-w-[84vw] object-cover transition-opacity duration-500',
+                i !== current && 'opacity-45',
+              )}
             />
             <figcaption className="label mt-3 text-muted">{String(i + 1).padStart(2, '0')}</figcaption>
           </m.figure>

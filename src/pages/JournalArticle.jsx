@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MaskText, Reveal } from '../components/ui'
 import { journal } from '../data/content'
-import { useNav } from '../lib/router'
+import { journalPath, PageLink, useNav } from '../lib/router'
 
 export function JournalArticle({ slug }) {
   const { back, openJournal } = useNav()
@@ -32,7 +32,11 @@ export function JournalArticle({ slug }) {
             <ArrowLeft size={14} /> Back to the journal
           </button>
           <p className="label text-[#F6F2EC]/80">{article.tag}</p>
-          <MaskText as="h1" className="serif mt-4 max-w-5xl text-[clamp(48px,8vw,120px)] leading-[.98]" lines={[article.title]} />
+          <MaskText
+            as="h1"
+            className="serif mt-4 max-w-5xl text-[clamp(48px,8vw,120px)] leading-[.98]"
+            lines={[article.title]}
+          />
           <p className="mt-6 max-w-xl text-lg text-[#F6F2EC]/85">{article.excerpt}</p>
         </div>
       </header>
@@ -44,7 +48,13 @@ export function JournalArticle({ slug }) {
         <div className="md:col-span-7 md:col-start-5">
           {article.body.map((paragraph, i) => (
             <Reveal key={i} delay={Math.min(i, 2) * 0.08}>
-              <p className={i === 0 ? 'serif mb-8 text-[clamp(24px,2.6vw,38px)] leading-snug' : 'mb-7 text-lg leading-relaxed text-muted'}>
+              <p
+                className={
+                  i === 0
+                    ? 'serif mb-8 text-[clamp(24px,2.6vw,38px)] leading-snug'
+                    : 'mb-7 text-lg leading-relaxed text-muted'
+                }
+              >
                 {paragraph}
               </p>
             </Reveal>
@@ -52,12 +62,16 @@ export function JournalArticle({ slug }) {
         </div>
       </section>
 
-      <button
-        type="button"
-        onClick={() => openJournal(next.slug)}
+      <PageLink
+        href={journalPath(next.slug)}
+        onOpen={() => openJournal(next.slug)}
         className="group relative block min-h-[48svh] w-full overflow-hidden text-left text-[#F6F2EC]"
       >
-        <img src={next.image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" />
+        <img
+          src={next.image}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105"
+        />
         <div className="absolute inset-0 bg-[#131212]/45" />
         <div className="wrap relative flex min-h-[48svh] flex-col justify-end py-[7vh]">
           <p className="label text-[#F6F2EC]/75">Next journal article</p>
@@ -66,7 +80,7 @@ export function JournalArticle({ slug }) {
             <ArrowRight className="mb-1 shrink-0" size={28} strokeWidth={1.2} />
           </span>
         </div>
-      </button>
+      </PageLink>
     </article>
   )
 }

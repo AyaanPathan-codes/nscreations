@@ -93,6 +93,7 @@ export function VideoHero() {
 
       <div className="wrap pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-start sm:bottom-[3vh] sm:justify-center">
         <div
+          role="group"
           aria-label="Studio highlights and Google reviews"
           className="pointer-events-auto grid w-full max-w-[420px] grid-cols-3 items-center justify-items-center gap-1 rounded-2xl border border-white/10 bg-[#100e0d]/70 px-2 py-2 text-[#F6F2EC] backdrop-blur-md sm:max-w-4xl sm:flex sm:flex-wrap sm:justify-center sm:gap-x-6 sm:gap-y-3 sm:rounded-3xl sm:px-4 sm:py-2.5 lg:rounded-full"
         >

@@ -1,12 +1,13 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* Theme tokens. Light: Summer Sage · Dark: Charcoal & Blush */
 :root, [data-theme="light"] {
-  --bg: #F1F0E2; --bg2: #E6E8D2; --ink: #2F3329; --muted: #545A47; --accent: #7C826B;
+  --bg: #F1F0E2; --bg2: #E6E8D2; --ink: #2F3329; --muted: #545A47; --accent: #7C826B; --accent-ink: #61674F;
   --line: rgba(47, 51, 41, .16); --btn: #2F3329; --btn-ink: #F1F0E2; --soft: #C2CBB2;
 }
 [data-theme="dark"] {
-  --bg: #1F1A19; --bg2: #2A2322; --ink: #E8E2DC; --muted: #BEA79C; --accent: #CF9F9B;
+  --bg: #1F1A19; --bg2: #2A2322; --ink: #E8E2DC; --muted: #BEA79C; --accent: #CF9F9B; --accent-ink: #CF9F9B;
   --line: rgba(214, 210, 206, .16); --btn: #DBBCA4; --btn-ink: #1F1A19; --soft: #A77F74;
 }
 
@@ -16,6 +17,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink); /* accent for small text: passes 4.5:1 contrast */
   --color-line: var(--line);
   --color-btn: var(--btn);
   --color-btn-ink: var(--btn-ink);

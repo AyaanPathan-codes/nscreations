@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { AnimatePresence, m, useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { bts } from '../data/content'
-import { useNav } from '../lib/router'
+import { journalPath, PageLink, useNav } from '../lib/router'
 import { ease } from '../lib/utils'
 import { FilmPlayer } from './Films'
 import { Eyebrow, MaskText } from './ui'
@@ -40,7 +40,10 @@ export function BehindScenes() {
     >
       <div className="wrap">
         <Eyebrow className="text-[#F6F2EC]/70">Behind the scenes</Eyebrow>
-        <MaskText className="text-[clamp(40px,5vw,72px)] leading-[1.03]" lines={['How the frames', <em key="e">were made.</em>]} />
+        <MaskText
+          className="text-[clamp(40px,5vw,72px)] leading-[1.03]"
+          lines={['How the frames', <em key="e">were made.</em>]}
+        />
         <div
           className="mt-10 grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-6"
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
@@ -63,9 +66,13 @@ export function BehindScenes() {
                   <h3 className="mt-4 text-[clamp(32px,3vw,46px)] leading-tight">{clip.title}</h3>
                   <p className="mt-5 max-w-md text-[#F6F2EC]/75">{clip.text}</p>
                   {clip.journal && (
-                    <button type="button" onClick={() => openJournal(clip.journal)} className="link mt-7">
+                    <PageLink
+                      href={journalPath(clip.journal)}
+                      onOpen={() => openJournal(clip.journal)}
+                      className="link mt-7"
+                    >
                       Read the full story
-                    </button>
+                    </PageLink>
                   )}
                 </m.div>
               </AnimatePresence>
@@ -81,7 +88,12 @@ export function BehindScenes() {
                 <ArrowRight size={18} strokeWidth={1.3} />
               </button>
               {!reduce && (
-                <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play clips' : 'Pause clips'} className={round}>
+                <button
+                  type="button"
+                  onClick={() => setPaused(!paused)}
+                  aria-label={paused ? 'Play clips' : 'Pause clips'}
+                  className={round}
+                >
                   {paused ? <Play size={16} strokeWidth={1.4} /> : <Pause size={16} strokeWidth={1.4} />}
                 </button>
               )}

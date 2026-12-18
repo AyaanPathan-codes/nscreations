@@ -3,7 +3,7 @@ import { AnimatePresence, m, useMotionValue, useScroll, useSpring, useTransform 
 import { useEffect, useRef, useState } from 'react'
 import { categories, experience, images, journal, services, stories, studio, testimonials } from '../data/content'
 import { pickService } from '../lib/enquiry'
-import { useNav } from '../lib/router'
+import { journalPath, PageLink, storyPath, useNav } from '../lib/router'
 import { cn, ease, sized } from '../lib/utils'
 import { Eyebrow, MaskText, Photo, Reveal } from './ui'
 /* ── Marquee ───────────────────────────────────────────── */
@@ -30,7 +30,8 @@ export function Marquee() {
     </div>
   )
   return (
-    <div className="overflow-hidden border-y border-line py-8" aria-label={words.join(', ')}>
+    <div className="overflow-hidden border-y border-line py-8">
+      <p className="sr-only">{words.join(', ')}</p>
       <m.div
         aria-hidden="true"
         className="flex w-max"
@@ -71,7 +72,11 @@ export function Philosophy() {
           </Reveal>
         </div>
         <div className="md:col-span-6 md:col-start-7 md:mt-24">
-          <Photo src={images.philosophy} alt="A bride resting her head against the groom's as he holds her close" ratio="4 / 5" />
+          <Photo
+            src={images.philosophy}
+            alt="A bride resting her head against the groom's as he holds her close"
+            ratio="4 / 5"
+          />
         </div>
       </div>
     </section>
@@ -110,9 +115,9 @@ export function FeaturedStories() {
         <div className="grid grid-cols-1 gap-x-6 gap-y-24 md:grid-cols-12">
           {stories.map((s, i) => (
             <article key={s.slug} className={layout[i % layout.length]}>
-              <button
-                type="button"
-                onClick={() => openStory(s.slug)}
+              <PageLink
+                href={storyPath(s.slug)}
+                onOpen={() => openStory(s.slug)}
                 className="group block w-full text-left"
                 aria-label={`View the story: ${s.title}`}
               >
@@ -136,7 +141,7 @@ export function FeaturedStories() {
                 <span className="link mt-4 inline-flex items-center gap-2">
                   View the story <ArrowUpRight size={14} strokeWidth={1.5} />
                 </span>
-              </button>
+              </PageLink>
             </article>
           ))}
         </div>
@@ -180,16 +185,19 @@ export function Experience() {
         </div>
         <ol className="m-0 list-none border-t border-line p-0 md:col-span-6 md:col-start-7 md:mt-40">
           {experience.map((e, i) => (
-            <Reveal key={e.title} delay={i * 0.08}>
-              <li className="group grid grid-cols-[80px_minmax(0,1fr)] gap-4 border-b border-line py-10 sm:grid-cols-[110px_minmax(0,1fr)]">
-                <span className="serif text-6xl italic leading-none text-accent transition-transform duration-700 group-hover:-translate-y-1">
-                  {['i.', 'ii.', 'iii.', 'iv.'][i]}
-                </span>
-                <div>
-                  <h3 className="text-[clamp(28px,2.6vw,38px)] leading-tight">{e.title}</h3>
-                  <p className="mt-2 text-muted">{e.text}</p>
-                </div>
-              </li>
+            <Reveal
+              as="li"
+              key={e.title}
+              delay={i * 0.08}
+              className="group grid grid-cols-[80px_minmax(0,1fr)] gap-4 border-b border-line py-10 sm:grid-cols-[110px_minmax(0,1fr)]"
+            >
+              <span className="serif text-6xl italic leading-none text-accent transition-transform duration-700 group-hover:-translate-y-1">
+                {['i.', 'ii.', 'iii.', 'iv.'][i]}
+              </span>
+              <div>
+                <h3 className="text-[clamp(28px,2.6vw,38px)] leading-tight">{e.title}</h3>
+                <p className="mt-2 text-muted">{e.text}</p>
+              </div>
             </Reveal>
           ))}
         </ol>
@@ -378,7 +386,7 @@ export function About() {
 /* ── Google reviews carousel ───────────────────────────── */
 function Stars({ size = 14 }) {
   return (
-    <span className="flex gap-0.5 text-[#C29A5B]" aria-label="5 out of 5 stars">
+    <span role="img" className="flex gap-0.5 text-[#C29A5B]" aria-label="5 out of 5 stars">
       {Array.from({ length: 5 }, (_, k) => (
         <svg key={k} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" />
@@ -545,14 +553,14 @@ export function Journal() {
               lines={['Notes', <em key="e">from the field.</em>]}
             />
           </div>
-          <button type="button" onClick={() => openJournal(lead.slug)} className="link">
+          <PageLink href={journalPath(lead.slug)} onOpen={() => openJournal(lead.slug)} className="link">
             Explore the Journal
-          </button>
+          </PageLink>
         </div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-12">
-          <button
-            type="button"
-            onClick={() => openJournal(lead.slug)}
+          <PageLink
+            href={journalPath(lead.slug)}
+            onOpen={() => openJournal(lead.slug)}
             className="group block w-full text-left md:col-span-7"
           >
             <div className="overflow-hidden">
@@ -562,13 +570,13 @@ export function Journal() {
             </div>
             <p className="label mt-6 text-muted">{lead.tag}</p>
             <h3 className="mt-2 text-[clamp(30px,2.8vw,42px)] leading-tight">{lead.title}</h3>
-          </button>
+          </PageLink>
           <div className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
             {rest.map((j, i) => (
               <Reveal key={j.title} delay={i * 0.1}>
-                <button
-                  type="button"
-                  onClick={() => openJournal(j.slug)}
+                <PageLink
+                  href={journalPath(j.slug)}
+                  onOpen={() => openJournal(j.slug)}
                   className="group grid w-full grid-cols-[110px_minmax(0,1fr)] items-start gap-5 text-left"
                 >
                   <div className="overflow-hidden">
@@ -584,7 +592,7 @@ export function Journal() {
                     <p className="label text-muted">{j.tag}</p>
                     <h3 className="mt-2 text-2xl leading-snug transition-colors group-hover:text-accent">{j.title}</h3>
                   </div>
-                </button>
+                </PageLink>
               </Reveal>
             ))}
           </div>
