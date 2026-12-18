@@ -1,26 +1,61 @@
 import { m } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { useNav } from '../lib/router'
 import { studio } from '../data/content'
 
 import { mediaUrl } from "../utils/media";
+import { media } from '../lib/utils'
 
 const videoUrl = mediaUrl("hero/nikhil-sanjana.mp4")
+const mobileVideoUrl = import.meta.env.VITE_HERO_VIDEO_MOBILE_URL?.trim()
+const posterUrl = import.meta.env.VITE_HERO_VIDEO_POSTER_URL?.trim() || media('photos/3414-sm.webp')
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia(query).matches,
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(query)
+    const update = () => setMatches(mediaQuery.matches)
+    update()
+    mediaQuery.addEventListener('change', update)
+    return () => mediaQuery.removeEventListener('change', update)
+  }, [query])
+
+  return matches
+}
 
 export function VideoHero() {
   const { goHome } = useNav()
+  const isMobile = useMediaQuery('(max-width: 767px)')
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const activeVideoUrl = isMobile && mobileVideoUrl ? mobileVideoUrl : videoUrl
 
   return (
-    <section id="top" aria-label="NS Creations wedding films" className="relative flex h-svh min-h-[640px] flex-col overflow-hidden bg-[#131212] text-[#F6F2EC]">
-      <video
-        className="absolute inset-0 h-full w-full object-cover"
-        src={videoUrl}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-      />
+    <section id="top" aria-label="NS Creations wedding films" className="hero-section relative flex h-svh min-h-[100svh] flex-col overflow-hidden bg-[#131212] text-[#F6F2EC]">
+      {prefersReducedMotion ? (
+        <img
+          className="hero-video"
+          src={posterUrl}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+      ) : (
+        <video
+          key={activeVideoUrl}
+          className="hero-video"
+          src={activeVideoUrl}
+          poster={posterUrl}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        />
+      )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,12,11,.48),rgba(15,12,11,.08)_75%),linear-gradient(0deg,rgba(15,12,11,.76),transparent_70%)]" />
 
       <div className="wrap absolute inset-x-0 bottom-[108px] z-10 sm:bottom-[19vh]">

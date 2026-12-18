@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/seo-entry.js --outDir node_modules/.prerender --emptyOutDir && node scripts/prerender.mjs",
     "preview": "vite preview",
     "dev:worker": "vite build && wrangler dev",
     "test": "node --test"

@@ -16,6 +16,9 @@ npm run preview   # previews the built /dist
 Everything is in `src/data/content.js`: collections, stories, film, services, reviews, phone, WhatsApp, address.
 Still placeholders: studio email, Instagram handle, Nadeem's photo and bio, behind-the-scenes photos.
 
+## Packages and the package builder
+Everything is in `packages` in `src/data/content.js`: items, prices, and the ready packages. **The current data is made up.** Put in the real values, then set `sample: false` to remove the "sample prices" labels. The chosen package is sent along with the enquiry.
+
 ## Enquiries: email + Telegram + WhatsApp
 The form sends to `/api/enquiry`, which runs in our own Cloudflare Worker (`worker/enquiry.js`). It sends each enquiry to the owner's email and Telegram at the same time.
 - If one fails, the other still goes out. If both fail, or it takes over 10 seconds, the visitor gets a **Send on WhatsApp** button with the details filled in.
@@ -43,6 +46,10 @@ python scripts/make-photos.py ../photos public/media/photos
 
 Then add them to `src/data/content.js` with `p(1234)`.
 
+## Behind the scenes clips
+Words and order are in `bts` in `src/data/content.js` (the current text is placeholder). To link a clip to a Journal article, add `journal: 'the-article-slug'`.
+Keep phone originals in `ref/bts-originals/`, never in `public`: they are too large for Cloudflare (25 MB per file) and contain the GPS location of the shoot. Put only small converted copies in `public/media/bts/`: an H.264 `.mp4` about 720px wide, plus a `.webp` still.
+
 ## Why it's fast
 - WebP images in 3 sizes: the grid loads the 900px versions; 1800px loads only when a photo is shown full screen.
 - Soft backgrounds use tiny pre-blurred files instead of live blur effects.
@@ -54,9 +61,23 @@ Then add them to `src/data/content.js` with `p(1234)`.
 - `src/components/HeroGrid.jsx`: the 9-collection grid and scroll camera
 - `src/components/CategoryLibrary.jsx`: full-screen collection viewer
 - `src/components/Films.jsx`: film previews and player
+- `src/components/BehindScenes.jsx`: behind the scenes section (the carousel itself is `VideoCarousel.jsx`)
 - `src/components/Sections.jsx`: homepage sections and Google reviews
+- `src/components/Packages.jsx`: packages and the package builder (the maths is in `src/lib/packages.js`)
 - `src/components/Enquiry.jsx`: enquiry form (WhatsApp fallback)
 - `worker/enquiry.js`: sends enquiries to email and Telegram
 - `wrangler.jsonc`: Cloudflare settings
 - `src/pages/Story.jsx`: story pages and photo viewer
 - `src/index.css`: light (Summer Sage) and dark (Charcoal) colours
+
+## Pages and search engines (SEO)
+
+- Every page has a real address: `/`, `/stories/<slug>/`, `/journal/<slug>/`. Old `#story-...` links still work.
+- `npm run build` makes the site **and then** writes one HTML file per page (`scripts/prerender.mjs`):
+  its own title, description, canonical address, share preview, Google business details (homepage) and the
+  page's text, so Google can read it. It also writes `404.html`, `sitemap.xml` and `robots.txt`.
+  Cloudflare must build with `npm run build` (not just `vite build`), or these files are missing.
+- Titles and descriptions come from `src/lib/seo.js`, using the stories and journal in `src/data/content.js`.
+  Add a story there and it gets its own page, sitemap entry and title automatically.
+- Story text describes only what the photos show. Add a couple's names or venue only with their permission.
+

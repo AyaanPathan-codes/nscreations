@@ -2,7 +2,8 @@ import { useLenis } from 'lenis/react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { categories } from '../data/content'
+import { categories, photoSizes } from '../data/content'
+import { neededWidth, tileRects } from '../lib/grid'
 import { cn, ease, sized } from '../lib/utils'
 const CategoryLibrary = lazy(() => import('./CategoryLibrary').then((m) => ({ default: m.CategoryLibrary })))
 
@@ -13,8 +14,13 @@ const TOUCH =
   (window.matchMedia(TOUCH_QUERY).matches ||
     (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches))
 const NAV = 76 // height of the menu bar: the grid starts below it
-const ZOOM = { duration: 1.8, ease: [0.76, 0, 0.24, 1] } // camera move when a tile is clicked
+const ZOOM = { duration: 1.1, ease: [0.76, 0, 0.24, 1] } // camera move when a tile is clicked
 /* Automatic slider timings (ms). Each tile starts a little after the one before, so they never all change at once. */
+/**
+ * What a click on a tile does: 'collection' opens every photo of that collection straight away;
+ * 'zoom' flies the camera into the tile first (a second click then opens the photos).
+ */
+const CLICK_OPENS = 'collection'
 const SLIDE = { grid: 6000, hover: 2000, zoomed: 5000, firstDelay: 2200, stagger: 600 }
 
 /** Grid geometry in pixels for the current window: sits under the menu bar with soft margins. */
@@ -25,16 +31,14 @@ function layout(vw, vh) {
   const bottom = Math.max(14, side * 0.8)
   const W = vw - side * 2
   const H = vh - top - bottom
-  const cw = (W - gap * 2) / 3
-  const ch = (H - gap * 2) / 3
-  const S = Math.max(vw / cw, vh / ch) * 1.01 // scale at which one tile covers the whole screen
-  return { side, gap, top, W, H, cw, ch, S, shiftY: vh / 2 - (top + H / 2) }
+  return { vw, vh, side, gap, top, W, H, shiftY: vh / 2 - (top + H / 2) }
 }
-/** Camera position that makes tile i fill the screen. */
-function cameraOn(i, L) {
-  const ox = ((i % 3) - 1) * (L.cw + L.gap)
-  const oy = (Math.floor(i / 3) - 1) * (L.ch + L.gap)
-  return { x: -ox * L.S, y: L.shiftY - oy * L.S, scale: L.S }
+/** Camera position that makes a tile (its rectangle inside the grid) fill the screen. */
+function cameraOn(rect, L) {
+  const S = Math.max(L.vw / rect.w, L.vh / rect.h) * 1.01 // scale at which this tile covers the whole screen
+  const ox = rect.x + rect.w / 2 - L.W / 2
+  const oy = rect.y + rect.h / 2 - L.H / 2
+  return { x: -ox * S, y: L.shiftY - oy * S, scale: S }
 }
 /** Live "is this a touch screen?" check: also reacts when switching a browser's phone preview on or off. */
 function useIsTouch() {
@@ -64,9 +68,24 @@ function useWindowSize() {
   }, [])
   return size
 }
+/**
+ * Has the visitor started scrolling towards the element? Becomes true when it is a quarter screen below view
+ * comes into view and stays true, so the grid's photos don't compete with the hero video.
+ */
+function useNear(ref) {
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '0px 0px 25% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref, near])
+  return near
+}
 /** Is the element on screen? (sliders pause when the hero is scrolled away) */
 function useOnScreen(ref) {
-  const [on, setOn] = useState(true)
+  const [on, setOn] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -101,6 +120,7 @@ export function HeroGrid() {
   const { vw, vh } = useWindowSize()
   const isTouch = useIsTouch()
   const onScreen = useOnScreen(ref)
+  const near = useNear(ref)
   const L = useMemo(() => layout(vw, vh), [vw, vh])
   const [focus, setFocus] = useState(null) // the tile the camera has zoomed into
   const [hovered, setHovered] = useState(null)
@@ -108,15 +128,22 @@ export function HeroGrid() {
   const [libraryReady, setLibraryReady] = useState(false) // keep the viewer mounted once opened, so it can close properly
   const prevFocus = useRef(null)
   const n = categories.length
+  // Tile rectangles: `rest` for the camera, `shown` grows the hovered tile (only while not zoomed).
+  const rest = useMemo(() => tileRects(n, L.W, L.H, L.gap), [n, L])
+  const shown = useMemo(
+    () => (hovered === null || focus !== null ? rest : tileRects(n, L.W, L.H, L.gap, hovered)),
+    [n, L, hovered, focus, rest],
+  )
 
-  /** Zoom the camera into a tile. If the page is scrolled, glide back to the grid first. */
+  /** Zoom the camera into a tile. If the grid is not lined up with the screen, glide to it first. */
   const zoomTo = useCallback(
     (i) => {
       setHovered(null)
-      if (window.scrollY < 4) return setFocus(i)
-      if (lenis) lenis.scrollTo(0, { duration: 0.6, onComplete: () => setFocus(i) })
+      const top = ref.current ? ref.current.getBoundingClientRect().top + window.scrollY : 0
+      if (Math.abs(window.scrollY - top) < 4) return setFocus(i)
+      if (lenis) lenis.scrollTo(top, { duration: 0.6, onComplete: () => setFocus(i) })
       else {
-        window.scrollTo({ top: 0 })
+        window.scrollTo({ top })
         setFocus(i)
       }
     },
@@ -151,50 +178,36 @@ export function HeroGrid() {
   // Camera target. Moving from one zoomed tile to another pulls back a little on the way.
   // (Worked out once per move, so other re-renders never restart the camera mid-flight.)
   const camAnimate = useMemo(() => {
-    const cam = focus === null ? { x: 0, y: 0, scale: 1 } : cameraOn(focus, L)
+    const cam = focus === null ? { x: 0, y: 0, scale: 1 } : cameraOn(rest[focus], L)
     const travelling = prevFocus.current !== null && focus !== null && prevFocus.current !== focus
-    return travelling && !reduce ? { ...cam, scale: [null, L.S * 0.7, L.S] } : cam
-  }, [focus, L, reduce])
+    return travelling && !reduce ? { ...cam, scale: [null, cam.scale * 0.7, cam.scale] } : cam
+  }, [focus, L, rest, reduce])
   useEffect(() => {
     prevFocus.current = focus
   }, [focus])
   const camTransition = reduce ? { duration: 0 } : ZOOM
 
-  const tracks = (axis) => {
-    if (hovered === null || focus !== null) return 'repeat(3, minmax(0, 1fr))'
-    const idx = axis === 0 ? hovered % 3 : Math.floor(hovered / 3)
-    return [0, 1, 2].map((i) => (i === idx ? '1.75fr' : '0.62fr')).join(' ')
-  }
   const active = focus !== null ? categories[focus] : null
   const sliding = onScreen && !reduce && library === null
   const [activePhoto, setActivePhoto] = useState(0) // reported by the zoomed tile, for the caption's progress bars
 
   return (
-    <section ref={ref} id="collections" aria-label="Nine collections" className="relative h-svh overflow-hidden">
+    <section ref={ref} id="collections" aria-label="Collections" className="relative h-svh overflow-hidden">
       {/* Camera */}
       <m.div
-        className="absolute grid will-change-transform"
+        className="absolute will-change-transform"
         initial={false}
         animate={camAnimate}
         transition={camTransition}
-        style={{
-          left: L.side,
-          top: L.top,
-          width: L.W,
-          height: L.H,
-          columnGap: L.gap,
-          rowGap: L.gap,
-          gridTemplateColumns: tracks(0),
-          gridTemplateRows: tracks(1),
-          transition:
-            'grid-template-columns 1.2s cubic-bezier(.2,.7,.2,1), grid-template-rows 1.2s cubic-bezier(.2,.7,.2,1)',
-        }}
+        style={{ left: L.side, top: L.top, width: L.W, height: L.H }}
       >
         {categories.map((c, i) => (
           <Tile
             key={c.slug}
             cat={c}
             index={i}
+            rect={shown[i]}
+            near={near}
             live={focus === i}
             zoomed={focus !== null}
             sliding={sliding}
@@ -202,11 +215,44 @@ export function HeroGrid() {
             dimmed={hovered !== null && hovered !== i}
             onEnter={() => focus === null && !isTouch && setHovered(i)}
             onLeave={() => setHovered((h) => (h === i ? null : h))}
-            onOpen={() => (focus === i ? openLibrary(i) : zoomTo(i))}
+            onOpen={() => (CLICK_OPENS === 'collection' || focus === i ? openLibrary(i) : zoomTo(i))}
             onPhoto={focus === i ? setActivePhoto : undefined}
           />
         ))}
       </m.div>
+
+      {/*
+        Zoomed full screen: the whole photo, never cropped, with breathing room around it.
+        Drawn outside the camera so it is shown at real screen size: inside the camera it was the
+        tile's small picture blown up by the zoom, and looked soft until the browser redrew it.
+        It fades in as the camera lands; the tile's soft blurred backdrop stays behind it.
+      */}
+      <AnimatePresence>
+        {active && (
+          <m.div
+            key={focus}
+            className="pointer-events-none absolute inset-x-[2%] inset-y-[8%] max-sm:inset-x-[7%] max-sm:inset-y-[6%]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.35, delay: reduce ? 0 : ZOOM.duration * 0.5 } }}
+            exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          >
+            <AnimatePresence initial={false}>
+              <m.img
+                key={active.photos[activePhoto % active.photos.length]}
+                src={active.photos[activePhoto % active.photos.length]}
+                decoding="async"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,.28)]"
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.6 } }}
+                transition={{ duration: 0.8, ease }}
+              />
+            </AnimatePresence>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Zoomed-in collection: caption, close button and collection rail */}
       <AnimatePresence>
@@ -341,7 +387,25 @@ export function HeroGrid() {
   )
 }
 
-function Tile({ cat, index, live, zoomed, sliding, hovered, dimmed, onEnter, onLeave, onOpen, onPhoto }) {
+/**
+ * Image sources for a grid tile: the browser takes the small copy when it is sharp enough
+ * and the large one when the tile (at its current size, on this screen) needs more pixels.
+ * When a tile grows on hover its `sizes` grows too, and the browser swaps in the large copy.
+ */
+function tileSources(src, rect) {
+  const size = photoSizes[src]
+  if (!size) return { src: sized(src, 'sm') }
+  const smW = Math.round(size.w * Math.min(1, 900 / Math.max(size.w, size.h)))
+  return {
+    src: sized(src, 'sm'),
+    srcSet: `${sized(src, 'sm')} ${smW}w, ${src} ${size.w}w`,
+    sizes: `${neededWidth(rect, size.w, size.h)}px`,
+  }
+}
+
+const TILE_MOVE = ['left', 'top', 'width', 'height'].map((p) => `${p} 0.7s cubic-bezier(.2,.7,.2,1)`).join(', ')
+
+function Tile({ cat, index, rect, near, live, zoomed, sliding, hovered, dimmed, onEnter, onLeave, onOpen, onPhoto }) {
   const n = cat.photos.length
   // Automatic slider: slow in the grid, quicker while hovered, steady while zoomed in.
   const period = live ? SLIDE.zoomed : hovered ? SLIDE.hover : SLIDE.grid
@@ -359,14 +423,19 @@ function Tile({ cat, index, live, zoomed, sliding, hovered, dimmed, onEnter, onL
       onFocus={onEnter}
       onBlur={onLeave}
       onClick={onOpen}
-      data-cursor={live ? 'View' : 'Open'}
-      aria-label={live ? `View every photo in ${cat.name}` : `Zoom into the ${cat.name} collection`}
-      className="relative min-h-0 min-w-0 overflow-hidden bg-soft text-left"
+      data-cursor={live ? 'View' : 'Explore'}
+      aria-label={
+        live || CLICK_OPENS === 'collection'
+          ? `Explore every photo in ${cat.name}`
+          : `Zoom into the ${cat.name} collection`
+      }
+      className="absolute overflow-hidden bg-soft text-left"
+      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, transition: TILE_MOVE }}
     >
       {/* warm up the next photo so the slide never shows a blank frame */}
-      {sliding && (
+      {near && sliding && (
         <img
-          src={live ? next : sized(next, 'sm')}
+          {...(live ? { src: next } : tileSources(next, rect))}
           alt=""
           aria-hidden="true"
           decoding="async"
@@ -375,68 +444,62 @@ function Tile({ cat, index, live, zoomed, sliding, hovered, dimmed, onEnter, onL
         />
       )}
       <AnimatePresence initial={false}>
-        <m.div
-          key={cat.photos[shown]}
-          className="absolute inset-0"
-          initial={{ clipPath: 'inset(0 0 0 100%)' }}
-          animate={{ clipPath: 'inset(0 0 0 0%)' }}
-          exit={{ opacity: 0, transition: { delay: 0.85, duration: 0 } }}
-          transition={{ duration: 0.85, ease }}
-        >
-          {/* soft, blurred copy fills the frame so portrait photos are never cropped */}
-          <img
-            src={sized(cat.photos[shown], 'blur')}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            className="absolute inset-0 h-full w-full scale-110 object-cover"
-          />
-          {/* In the grid: the photo fills the tile, with a soft border of its own colours. */}
-          <div
-            className={cn(
-              'absolute inset-[2.5%] overflow-hidden transition-opacity duration-700',
-              live ? 'opacity-0' : 'opacity-100',
-            )}
+        {near && (
+          <m.div
+            key={cat.photos[shown]}
+            className="absolute inset-0"
+            initial={{ clipPath: 'inset(0 0 0 100%)' }}
+            animate={{ clipPath: 'inset(0 0 0 0%)' }}
+            exit={{ opacity: 0, transition: { delay: 0.6, duration: 0 } }}
+            transition={{ duration: 0.6, ease }}
           >
-            <m.img
-              src={sized(cat.photos[shown], 'sm')}
-              fetchPriority={index < 6 ? 'high' : 'auto'}
+            {/* soft, blurred copy fills the frame so portrait photos are never cropped */}
+            <img
+              src={sized(cat.photos[shown], 'blur')}
+              alt=""
+              aria-hidden="true"
               decoding="async"
-              alt={`${cat.name}, photo ${shown + 1}`}
-              className="h-full w-full object-cover object-[50%_28%] shadow-[0_10px_30px_-10px_rgba(0,0,0,.35)]"
-              initial={{ scale: 1.08 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 1.2, ease }}
+              className="absolute inset-0 h-full w-full scale-110 object-cover"
             />
-          </div>
-          {/* Zoomed full screen: the whole photo, never cropped, with breathing room around it. */}
-          {live && (
-            <div className="absolute inset-x-[2%] inset-y-[8%] max-sm:inset-x-[7%] max-sm:inset-y-[6%]">
+            {/* In the grid: the photo fills the tile, with a soft border of its own colours. */}
+            <div
+              className={cn(
+                'absolute inset-[2.5%] overflow-hidden transition-opacity duration-700',
+                live ? 'opacity-0' : 'opacity-100',
+              )}
+            >
               <m.img
-                src={cat.photos[shown]}
+                {...tileSources(cat.photos[shown], rect)}
+                fetchPriority={index < 6 ? 'high' : 'auto'}
                 decoding="async"
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,.28)]"
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
+                alt={`${cat.name}, photo ${shown + 1}`}
+                className="h-full w-full object-cover object-[50%_28%] shadow-[0_10px_30px_-10px_rgba(0,0,0,.35)]"
+                initial={{ scale: 1.05 }}
+                animate={{ scale: 1 }}
                 transition={{ duration: 0.8, ease }}
               />
             </div>
-          )}
-        </m.div>
+          </m.div>
+        )}
       </AnimatePresence>
-      <div
-        className="absolute inset-0 bg-bg transition-opacity duration-700"
-        style={{ opacity: dimmed ? 0.12 : 0 }}
-      />
+      <div className="absolute inset-0 bg-bg transition-opacity duration-700" style={{ opacity: dimmed ? 0.12 : 0 }} />
       <div
         className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-[clamp(8px,1vw,16px)] text-[#F6F2EC] transition-opacity duration-500',
+          'pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-[linear-gradient(to_top,rgba(18,15,14,.6),rgba(18,15,14,0))] p-[clamp(8px,1vw,16px)] pt-[clamp(28px,4vw,56px)] text-[#F6F2EC] transition-opacity duration-500',
           zoomed ? 'opacity-0' : 'opacity-100',
         )}
       >
-        <span className="label text-[clamp(8px,0.75vw,11px)] drop-shadow">{cat.name}</span>
+        <span className="flex flex-col gap-1">
+          <span className="label text-[clamp(8px,0.75vw,11px)] drop-shadow">{cat.name}</span>
+          <span className="flex items-center gap-1.5 text-[clamp(10px,0.85vw,13px)] text-[#F6F2EC]/85 drop-shadow">
+            Explore
+            <ArrowRight
+              size={13}
+              strokeWidth={1.5}
+              className={cn('transition-transform duration-300', hovered && 'translate-x-1')}
+            />
+          </span>
+        </span>
         <span
           className={cn(
             'label text-[clamp(8px,0.75vw,11px)] drop-shadow transition-opacity',

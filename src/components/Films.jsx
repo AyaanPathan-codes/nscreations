@@ -93,7 +93,7 @@ function FilmCard({ film, big, onOpen }) {
           muted
           loop
           playsInline
-          preload="none"
+          preload={film.poster ? 'none' : 'metadata'}
           className={`w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03] ${big ? 'aspect-video md:aspect-[21/9]' : 'aspect-video'}`}
         />
       </button>
@@ -129,7 +129,8 @@ function FilmCard({ film, big, onOpen }) {
     </m.div>
   )
 }
-function FilmPlayer({ film, onClose }) {
+/** Full-screen player with sound (also used by Behind the scenes). */
+export function FilmPlayer({ film, onClose }) {
   const lenis = useLenis()
   useEffect(() => {
     if (!film) return

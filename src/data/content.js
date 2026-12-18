@@ -3,6 +3,8 @@
 //  named by their original camera number (IMG_3414 → 3414.jpg).
 // ─────────────────────────────────────────────────────────────
 import { media } from '../lib/utils'
+import photoLists from './photo-lists.json'
+import { mediaUrl } from '../utils/media'
 const p = (id) => media(`photos/${id}-lg.webp`)
 export const studio = {
   name: 'NS Creations',
@@ -12,7 +14,9 @@ export const studio = {
   email: 'info@nscreations.in', // replace with the studio's email
   phone: '+91 98600 92229',
   whatsappNumber: '+91 91755 22229',
-  whatsapp: 'https://wa.me/919175522229?text=' + encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
+  whatsapp:
+    'https://wa.me/919175522229?text=' +
+    encodeURIComponent('Hi NS Creations, I would like to enquire about my wedding.'),
   address: 'Vijapur Rd, Ratandeep Housing Society, Solapur, Maharashtra 413003',
   googleReviews: 'https://www.google.com/search?q=ns+creation+solapur',
   rating: '5.0',
@@ -24,116 +28,160 @@ export const studio = {
   basedIn: 'Solapur',
   serves: 'Maharashtra and beyond',
 }
-/** The nine collections in the hero grid (reading order, left to right, top to bottom). */
+/**
+ * The collections in the hero grid (reading order, left to right, top to bottom). Up to 9.
+ * Photos come from src/data/photo-lists.json, made by:
+ *   python scripts/make-photos.py --collection <slug> "<originals folder>"
+ * To add a collection: run that for a new folder, then add an entry here with the same slug.
+ * The captions (line) are placeholders: replace them with the studio's own words.
+ */
+const col = (slug) => photoLists[slug].map(({ name }) => media(`photos/${slug}/${name}-lg.webp`))
+/** Real pixel size of each collection photo's -lg copy, by its path: lets the grid load a sharp enough copy. */
+export const photoSizes = Object.fromEntries(
+  Object.entries(photoLists).flatMap(([slug, items]) =>
+    items.map(({ name, w, h }) => [media(`photos/${slug}/${name}-lg.webp`), { w, h }]),
+  ),
+)
 export const categories = [
+  { slug: 'engagement', name: 'Engagement', line: 'The first chapter, celebrated.', photos: col('engagement') },
+  { slug: 'prewedding', name: 'Prewedding', line: 'Two of you, before the big day.', photos: col('prewedding') },
+  { slug: 'food', name: 'Food', line: 'Every dish plated like a portrait.', photos: col('food') },
+  { slug: 'couple', name: 'Couple', line: 'Close, quiet and completely unposed.', photos: col('couple') },
+  { slug: 'portraits', name: 'Portraits', line: 'Beyond weddings: personal portraits.', photos: col('portraits') },
+  { slug: 'haldi', name: 'Haldi', line: 'Turmeric, laughter and a lot of yellow.', photos: col('haldi') },
+  { slug: 'bride', name: 'Bride', line: 'Red, gold and a smile she could not hide.', photos: col('bride') },
+  { slug: 'product', name: 'Product', line: 'Handcrafted footwear, lit like a portrait.', photos: col('product') },
   {
-    slug: 'the-bride',
-    name: 'The Bride',
-    line: 'Red, gold and a smile she could not hide.',
-    photos: [p(3414), p(3421), p(3420)],
-  },
-  {
-    slug: 'getting-ready',
-    name: 'Getting Ready',
-    line: 'One window, warm light, the final fastening.',
-    photos: [p(4765), p(4788), p(4766)],
-  },
-  {
-    slug: 'couple-portraits',
-    name: 'Couple Portraits',
-    line: 'Close, quiet and completely unposed.',
-    photos: [p(7752), p(7753), p(5076)],
-  },
-  { slug: 'engagement', name: 'Engagement', line: 'The first chapter, celebrated.', photos: [p(2984), p(2986)] },
-  {
-    slug: 'ceremony',
-    name: 'The Ceremony',
-    line: 'Rituals, roses and a shared laugh.',
-    photos: [p(9812), p(9409), p(9413)],
-  },
-  {
-    slug: 'paithani',
-    name: 'Paithani & Nauvari',
-    line: 'Heirloom silk and the gold that goes with it.',
-    photos: [p(5268), p(5273), p(5475)],
-  },
-  {
-    slug: 'pre-wedding',
-    name: 'Pre-Wedding',
-    line: 'A garden afternoon in green and gold.',
-    photos: [p(7792), p(7813), p(7800), p(7799)],
-  },
-  {
-    slug: 'celebrations',
-    name: 'Celebrations',
-    line: 'Colour, music and the people you love.',
-    photos: [p(7002), p(7001), p(7003)],
-  },
-  {
-    slug: 'portraits',
-    name: 'Portraits',
-    line: 'Beyond weddings: personal and fitness portraits.',
-    photos: [p(7040), p(7014), p(7012), p(7042)],
+    slug: 'baby-shower',
+    name: 'Baby Shower',
+    line: 'Waiting for the newest member of the family.',
+    photos: col('baby-shower'),
   },
 ]
-// Short stories written for the mock. Swap in the couples' names and real details.
+/*
+ * Stories: one couple (or one bride) per story, photos from that single shoot.
+ * The text describes only what the photographs show. Nadeem: to name the couple or the venue,
+ * add it to the intro, but only with the couple's permission.
+ * Photos are made with scripts/make-photos.py --collection story-<slug> (see photo-lists.json).
+ */
+const story = (slug) => col(`story-${slug}`)
 export const stories = [
   {
-    slug: 'window-light',
-    title: 'Window Light',
-    kind: 'Wedding portraits',
-    excerpt: 'One window, late sun, and two people getting ready to say yes.',
-    intro: [
-      'We switched off every lamp in the room and let a single window do the work. The light fell in squares across the wall and caught the red of his stole, the gold at her neck, the green of her nauvari.',
-      'Between frames they kept looking for each other. The photograph of the ring happened in the last minute of sun, almost by accident, and it is the one they framed first.',
-    ],
-    cover: p(5475),
-    gallery: [p(5475), p(4765), p(4788), p(4766), p(5076)],
-  },
-  {
-    slug: 'green-and-gold',
-    title: 'Green & Gold',
+    slug: 'by-the-water',
+    title: 'By the Water',
     kind: 'Pre-wedding',
-    excerpt: 'A paithani the colour of the garden, and laughter that would not stay still.',
+    excerpt: 'White and gold, old stone steps, and a morning soft with mist.',
     intro: [
-      'She chose a green paithani and the garden seemed to agree with her. We walked slowly between the trees and stopped wherever the light softened.',
-      'Most of the frames we love came between poses: a hand raised to hide a smile, a nath catching the sun, his forehead resting against hers for a moment longer than planned.',
+      'They came dressed in white and gold: a kasavu-bordered saree for her, a crisp white shirt and mundu for him. The morning was misty, and the water behind them disappeared into a pale haze that made everything feel quiet.',
+      'We moved between the old carved stone steps and the open riverbank. Some frames are close and still, her head resting on his shoulder against the dark stone. Others are wide and small, two figures walking hand in hand along the water, and one looks straight down from above, the pair of them tiny on the path between the trees.',
     ],
-    cover: p(7792),
-    gallery: [p(7792), p(7813), p(7800), p(7799)],
+    gallery: story('by-the-water'),
   },
   {
-    slug: 'pink-pheta',
-    title: 'Pink Pheta',
-    kind: 'Wedding ceremony',
-    excerpt: 'Roses, mundavalya and a namaste that turned into a laugh.',
+    slug: 'teal-and-gold',
+    title: 'Teal & Gold',
+    kind: 'Bridal portraits',
+    excerpt: 'A teal saree, heavy gold and a smile she kept giving away.',
     intro: [
-      'Ceremonies move quickly, so we stay close and quiet. The pink phetas set the colour of the whole day.',
-      'Halfway through the rituals they bowed to each other, foreheads almost touching, and both of them burst out laughing. Later, away from the crowd, she stood at a carved wooden balcony and the house went still for a minute before the evening began.',
+      'A teal silk saree with a wide gold border, a gold waist belt, layers of temple jewellery and green glass bangles stacked with gold. With that much colour and detail, the light only needed to be soft and even.',
+      'Between frames she fixed an earring, leaned into a doorway, and closed her eyes for a moment with the maang tikka catching the open sky. Those small in-between gestures are the photographs that feel most like her.',
     ],
-    cover: p(9812),
-    gallery: [p(9812), p(9409), p(9413)],
+    gallery: story('teal-and-gold'),
   },
   {
-    slug: 'blush-and-ivory',
-    title: 'Blush & Ivory',
-    kind: 'Engagement',
-    excerpt: 'Pastel lights, pink silk and a walk down the aisle hand in hand.',
+    slug: 'marigold-steps',
+    title: 'Marigold Steps',
+    kind: 'Haldi',
+    excerpt: 'Garlands of marigold over old stone stairs, and two people in pastel.',
     intro: [
-      'The stage was full of colour, so we kept the portraits simple and close. A pink silk saree, an ivory sherwani and a few quiet minutes between guests.',
-      'They leaned in, forgot about the camera, and that is where these photographs come from.',
+      'Strings of marigold hung in long arches over a flight of dark stone stairs, with flowers lining every step. Against all that yellow, the couple wore soft ivory and blush, hers embroidered with roses.',
+      'We photographed them at the top of the stairs and halfway down, close together beneath the garlands. The closest frame is just their hands: henna, green bangles and a jasmine garland resting against embroidered silk.',
     ],
-    cover: p(7002),
-    gallery: [p(7002), p(7001), p(7003)],
+    gallery: story('marigold-steps'),
   },
-]
+  {
+    slug: 'waiting-for-baby',
+    title: 'Waiting for Baby',
+    kind: 'Baby shower',
+    excerpt: 'Two badges, Aai and Baba, and a family celebration in pastel.',
+    intro: [
+      'The backdrop was painted with peacocks and pastel flowers, with a carved gold chair waiting at the centre. She wore a sage saree with a coral border and flower jewellery; he matched her in soft pink.',
+      'They wore two small badges that said it all: आई and बाबा, Aai and Baba. Our favourite frames are the unplanned ones: her laughing as he leaned in, and him kneeling beside her in front of the flowers.',
+    ],
+    gallery: story('waiting-for-baby'),
+  },
+  {
+    slug: 'a-yellow-morning',
+    title: 'A Yellow Morning',
+    kind: 'Haldi',
+    excerpt: 'A ring of lights, yellow silk and a stage covered in flowers.',
+    intro: [
+      'Everything about this haldi was yellow: his kurta, her silk saree, the curtains behind the stage. They stood together in front of a ring of warm lights, and he waited on a low gold seat for the haldi to begin.',
+      'As the ceremony went on, the elders of the family took their turn under the floral arch, laughing as they shared the moment. A haldi is a family morning as much as a couple’s, and we wanted the photographs to show that.',
+    ],
+    gallery: story('a-yellow-morning'),
+  },
+  {
+    slug: 'pink-and-navy',
+    title: 'Pink & Navy',
+    kind: 'Couple portraits',
+    excerpt: 'A pink silk saree, a navy suit and a soft, bright background.',
+    intro: [
+      'A bright pink silk saree, a navy suit, and a background kept almost white so nothing would compete with them. We let the light wrap around them and kept the frames simple.',
+      'Most of these photographs are about closeness: foreheads touching, his hand resting at the back of her head, her eyes closed. Very little posing was needed. They mostly forgot about the camera.',
+    ],
+    gallery: story('pink-and-navy'),
+  },
+].map((s) => ({ ...s, cover: s.gallery[0] }))
+/**
+ * Films stream from Cloudflare (media.nscreations.in/portfolio/films/<file name>), not from this site.
+ * Upload the film there, then add it here with the exact same file name.
+ * The first film is the big one. PLACEHOLDER TEXT on the two NS teasers: give them real titles.
+ */
+const film = (file) => mediaUrl(`films/${encodeURIComponent(file)}`)
 export const films = [
   {
     title: 'Kedar & Shivani',
     meta: 'Wedding teaser film',
     credit: 'Film: Mr. Lightsketcher Studios',
-    src: media('films/kedar-shivani-teaser.mp4'),
+    src: film('Kedar-Shivani Wedding-Teaser Film.mp4'),
     poster: media('films/kedar-shivani-poster.webp'),
+  },
+  { title: 'NS Creations', meta: 'Studio teaser', src: film('Ns-Teaser(1).mp4') },
+  { title: 'NS Creations', meta: 'Studio teaser 03', src: film('Ns-Teaser-03.mp4') },
+]
+/**
+ * Behind the scenes clips. PLACEHOLDER TEXT: replace meta, title and text with the real stories.
+ * To link a clip to a Journal article, add e.g. journal: 'one-window' (the article's slug).
+ */
+export const bts = [
+  {
+    meta: 'Hotel room',
+    title: 'One light, one suit',
+    text: 'One small light, moved a little at a time until the frame felt right.',
+    src: media('bts/one-light.mp4'),
+    poster: media('bts/one-light.webp'),
+  },
+  {
+    meta: 'Wedding hall',
+    title: 'Before the chairs fill up',
+    text: 'A quiet hall, a few calm minutes, and time to check the screen and go again.',
+    src: media('bts/empty-hall.mp4'),
+    poster: media('bts/empty-hall.webp'),
+  },
+  {
+    meta: 'Wedding ceremony',
+    title: 'Close, but quiet',
+    text: 'Near enough to catch every glance, quiet enough to be forgotten.',
+    src: media('bts/ceremony.mp4'),
+    poster: media('bts/ceremony.webp'),
+  },
+  {
+    meta: 'Between takes',
+    title: 'Not every minute is serious',
+    text: 'Some of the best moments never make the final film.',
+    src: media('bts/between-takes.mp4'),
+    poster: media('bts/between-takes.webp'),
   },
 ]
 export const experience = [
@@ -162,7 +210,9 @@ export const experience = [
  * by number, e.g. [p(3421), p(4788), p(7001)]. Any number of photos works.
  * Clicking a photo that is also in a collection opens that collection; any other photo opens full screen.
  */
-export const moments = []
+// Its own photos, so the carousel never repeats the grid. Made with:
+//   python scripts/make-photos.py --collection moments "photos" --pick "Bride/Bride/NS__8314.jpg,..."
+export const moments = col('moments')
 
 export const services = [
   {
@@ -180,12 +230,62 @@ export const services = [
     text: 'A cinematic wedding film shaped around the vows, voices, music and movement of your celebration.',
     image: media('films/kedar-shivani-poster.webp'),
   },
-  { 
+  {
     title: 'Product Photography',
     text: 'Clear, considered product images that show the shape, finish and details of what you make.',
     image: p(7040),
-  } 
+  },
 ]
+/**
+ * Packages and the package builder. DEMO DATA: every price, item and package below is made up.
+ * Replace them with the real ones, then set sample to false to remove the "sample prices" labels.
+ * A ready package's price is always the sum of its items, so it matches the builder.
+ */
+export const packages = {
+  sample: true,
+  maxDays: 7,
+  groups: ['Team', 'Films and shoots', 'Albums and prints'],
+  // perDay: charged for each day of coverage. max: the most a visitor can add.
+  items: [
+    { id: 'candid', group: 'Team', name: 'Candid photographer', price: 15000, perDay: true, max: 4 },
+    { id: 'traditional', group: 'Team', name: 'Traditional photographer', price: 10000, perDay: true, max: 4 },
+    { id: 'cinema', group: 'Team', name: 'Cinematographer', price: 18000, perDay: true, max: 4 },
+    { id: 'drone', group: 'Team', name: 'Drone', price: 8000, perDay: true, max: 2 },
+    { id: 'prewedding', group: 'Films and shoots', name: 'Pre-wedding shoot', price: 20000, max: 2 },
+    { id: 'highlight', group: 'Films and shoots', name: 'Cinematic highlight film', price: 25000, max: 2 },
+    { id: 'fullfilm', group: 'Films and shoots', name: 'Full wedding film', price: 15000, max: 1 },
+    { id: 'reel', group: 'Films and shoots', name: 'Instagram reel', price: 3000, max: 10 },
+    { id: 'album', group: 'Albums and prints', name: 'Premium album', price: 12000, max: 5 },
+    { id: 'mini', group: 'Albums and prints', name: 'Mini album for parents', price: 5000, max: 5 },
+    { id: 'frame', group: 'Albums and prints', name: 'Framed print', price: 2500, max: 10 },
+  ],
+  ready: [
+    { name: 'Essential', line: 'The main day, covered well.', days: 1, qty: { candid: 1, traditional: 1, album: 1 } },
+    {
+      name: 'Signature',
+      line: 'Photographs and a film, across two days.',
+      days: 2,
+      qty: { candid: 1, traditional: 1, cinema: 1, highlight: 1, reel: 2, album: 1 },
+    },
+    {
+      name: 'Grand',
+      line: 'Every function, from the air and on the ground.',
+      days: 3,
+      qty: {
+        candid: 2,
+        traditional: 1,
+        cinema: 2,
+        drone: 1,
+        prewedding: 1,
+        highlight: 1,
+        fullfilm: 1,
+        reel: 4,
+        album: 2,
+        mini: 2,
+      },
+    },
+  ],
+}
 // Real Google reviews of NS Creation, Solapur (all 5 stars). Copied from Google, December 2026.
 export const testimonials = [
   {
@@ -242,7 +342,7 @@ export const journal = [
     tag: 'Wedding stories',
     title: 'Why we shoot the quiet minutes',
     excerpt: 'Some of the most meaningful frames happen between the formal moments.',
-    image: p(7753),
+    image: story('pink-and-navy')[2],
     body: [
       'A wedding day has its milestones: the ceremony, the portraits, the first dance. They matter, and they deserve care. But the feeling of a day often lives in the spaces around them.',
       'A hand reaching across a room. A parent watching from the side. A shared breath before the next ritual begins. These moments are easy to miss when everyone is focused on what comes next.',
@@ -254,7 +354,7 @@ export const journal = [
     tag: 'Details',
     title: 'Paithani, nath and green bangles',
     excerpt: 'Color, texture and small details give a portrait its own sense of place.',
-    image: p(5273),
+    image: story('teal-and-gold')[3],
     body: [
       'Before a portrait becomes a picture of two people, it is already full of detail: the fall of a Paithani, the glint of a nath, the sound and color of bangles as someone moves.',
       'We look for the way these details sit together with the person wearing them. A close frame can hold the weave and light; a wider one can show how the clothing moves through the room and the celebration.',
@@ -266,21 +366,21 @@ export const journal = [
     tag: 'Behind the scenes',
     title: 'Working with one window',
     excerpt: 'A single source of light can make a quiet portrait feel complete.',
-    image: p(4788),
+    image: story('teal-and-gold')[1],
     body: [
-      'For this set of portraits, we switched off the room lights and worked with the light coming through one window. It gave us a clear direction to follow and let the room fall gently into shadow.',
-      'We kept the setup simple and paid attention to small changes: a turn toward the light, a pause between poses, the way color shifted as the couple moved. There was no need to fill every corner of the frame.',
+      'Switch off the room lights and let one window or doorway do the work, and the light gets a clear direction. The face turns toward it, and the rest of the frame falls gently into shadow.',
+      'We keep the setup simple and pay attention to small changes: a turn toward the light, a pause between poses, the way colour shifts as someone moves. There is no need to fill every corner of the frame.',
       'Sometimes a simple source of light is enough. It gives us room to notice expression, gesture and the small exchanges that make a portrait feel personal.',
     ],
   },
   {
-    slug: 'carved-balconies',
+    slug: 'old-stone',
     tag: 'Places',
-    title: 'Old houses, carved balconies',
+    title: 'Old stone, carved walls',
     excerpt: 'A place can become part of the story without taking attention away from the people in it.',
-    image: p(9413),
+    image: story('by-the-water')[4],
     body: [
-      'A carved balcony, a worn doorway or a patch of late light can give a portrait a sense of place. These details add context, but they work best when the people remain at the center of the frame.',
+      'A carved wall, a worn stone step or a patch of soft light can give a portrait a sense of place. These details add context, but they work best when the people remain at the center of the frame.',
       'We look for angles that let the architecture support the moment: a line that leads toward the couple, a quiet space away from the crowd, or a background that carries the texture of the day.',
       'The result is a photograph that remembers both who was there and where the moment happened. The setting becomes part of the story, held alongside the expressions and gestures that matter most.',
     ],

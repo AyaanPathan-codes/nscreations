@@ -5,15 +5,15 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { services, studio } from '../data/content'
-import { onServicePicked, sendEnquiry } from '../lib/enquiry'
+import { isFutureDate, isMobile, onPackagePicked, onServicePicked, pickPackage, sendEnquiry, tomorrow } from '../lib/enquiry'
 import { ease } from '../lib/utils'
 import { Eyebrow, MaskText, Reveal } from './ui'
 /* ── Enquiry ───────────────────────────────────────────── */
 const schema = z.object({
   name: z.string().trim().min(2, 'Please tell us your names'),
   email: z.string().trim().email('Please enter a valid email'),
-  phone: z.string().trim().optional(),
-  date: z.string().min(1, 'Please add your wedding date'),
+  phone: z.string().trim().refine(isMobile, 'Please enter your country code and full mobile number, like +91 98765 43210'),
+  date: z.string().min(1, 'Please add your wedding date').refine((v) => !v || isFutureDate(v), 'Please choose a date after today'),
   location: z.string().trim().min(2, 'Where will you celebrate?'),
   type: z.string(),
   service: z.string(),
@@ -51,23 +51,27 @@ export default function Enquiry() {
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { type: 'Wedding', service: '' } })
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { type: 'Wedding', service: '', phone: '+91 ' } })
   // Clicking a service in "What we make for you" fills it in here.
   useEffect(() => onServicePicked((s) => setValue('service', s)), [setValue])
+  // A package chosen in the Packages section comes along with the enquiry.
+  const [pack, setPack] = useState(null)
+  useEffect(() => onPackagePicked(setPack), [])
   const onSubmit = async (v) => {
     const text = [
       'Hi NS Creations, I would like to enquire about my wedding.',
       `Names: ${v.name}`,
       `Email: ${v.email}`,
-      v.phone && `Phone: ${v.phone}`,
+      `Phone: ${v.phone}`,
       `Date: ${v.date}`,
       `Location: ${v.location}`,
       `Celebration: ${v.type}`,
       v.service && `Interested in: ${v.service}`,
+      pack && `Package: ${pack}`,
       v.message && `Message: ${v.message}`,
     ].filter(Boolean).join('\n')
     setWaLink(`https://wa.me/${studio.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`)
-    setSent((await sendEnquiry(v)) ? 'sent' : 'whatsapp')
+    setSent((await sendEnquiry({ ...v, package: pack ?? '' })) ? 'sent' : 'whatsapp')
   }
   return (
     <section id="enquire" className="bg-bg2 py-[clamp(96px,12vw,180px)]">
@@ -131,11 +135,11 @@ export default function Enquiry() {
                 <F id="f-email" label="Email *" err={errors.email?.message}>
                   <input id="f-email" type="email" autoComplete="email" className="field" {...register('email')} />
                 </F>
-                <F id="f-phone" label="Phone">
+                <F id="f-phone" label="Mobile number *" err={errors.phone?.message}>
                   <input id="f-phone" type="tel" autoComplete="tel" className="field" {...register('phone')} />
                 </F>
                 <F id="f-date" label="Wedding date *" err={errors.date?.message}>
-                  <input id="f-date" type="date" className="field" {...register('date')} />
+                  <input id="f-date" type="date" min={tomorrow()} className="field" {...register('date')} />
                 </F>
                 <F id="f-loc" label="Wedding location *" err={errors.location?.message}>
                   <input id="f-loc" className="field" {...register('location')} />
@@ -161,6 +165,17 @@ export default function Enquiry() {
                     ))}
                   </select>
                 </F>
+                {pack && (
+                  <div className="border border-line p-5 sm:col-span-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="label text-muted">Your package</p>
+                      <button type="button" onClick={() => pickPackage(null)} className="link">
+                        Remove
+                      </button>
+                    </div>
+                    <p className="mt-3 whitespace-pre-line text-[15px]">{pack}</p>
+                  </div>
+                )}
                 <F id="f-msg" label="Tell us about your day" wide>
                   <textarea id="f-msg" rows={4} className="field resize-y" {...register('message')} />
                 </F>

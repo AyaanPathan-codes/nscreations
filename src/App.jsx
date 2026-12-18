@@ -6,12 +6,36 @@ import { Cursor, Footer, Intro, Nav, useTheme } from './components/Chrome'
 import { RouterProvider, useNav } from './lib/router'
 import { Home } from './pages/Home'
 import { SafeSection } from './components/SafeSection'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { categories, journal, stories, studio } from './data/content'
+import { pages, SITE } from './lib/seo'
+const SEO_PAGES = pages({ studio, categories, stories, journal })
+/** Keep the tab title, description and canonical address in step with the page being shown. */
+function useHead(route) {
+  useEffect(() => {
+    const path =
+      route.page === 'story' ? `/stories/${route.slug}/` : route.page === 'journal' ? `/journal/${route.slug}/` : '/'
+    const page = SEO_PAGES.find((p) => p.path === path) ?? SEO_PAGES[0]
+    document.title = page.title
+    const set = (sel, attr, value, make) => {
+      let el = document.head.querySelector(sel)
+      if (!el) document.head.appendChild((el = make()))
+      el.setAttribute(attr, value)
+    }
+    set('meta[name="description"]', 'content', page.description, () =>
+      Object.assign(document.createElement('meta'), { name: 'description' }),
+    )
+    set('link[rel="canonical"]', 'href', `${SITE}${page.path}`, () =>
+      Object.assign(document.createElement('link'), { rel: 'canonical' }),
+    )
+  }, [route])
+}
 // Story pages download only when someone opens one.
 const StoryPage = lazy(() => import('./pages/Story').then((m) => ({ default: m.StoryPage })))
 const JournalArticle = lazy(() => import('./pages/JournalArticle').then((m) => ({ default: m.JournalArticle })))
 function Pages() {
   const { route } = useNav()
+  useHead(route)
   const key = route.page === 'home' ? 'home' : `${route.page}-${route.slug}`
   // Pages swap instantly (no fade to blank); each page has its own entrance animation.
   return (

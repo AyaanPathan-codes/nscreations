@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: './',
+  base: '/', // pages live at /stories/<slug>/ etc., so files are always loaded from the site root
   plugins: [react(), tailwindcss()],
   build: {
     target: 'es2022',

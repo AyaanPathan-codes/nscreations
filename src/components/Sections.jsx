@@ -8,7 +8,17 @@ import { cn, ease, sized } from '../lib/utils'
 import { Eyebrow, MaskText, Photo, Reveal } from './ui'
 /* ── Marquee ───────────────────────────────────────────── */
 export function Marquee() {
-  const words = ['Documentary Shoot', 'Pre-wedding Portraits', 'Wedding films', 'Product photography', 'Portraits', 'Destination Weddings','Commercial Shoots','Interior Shoot','Portfolio Shoots']
+  const words = [
+    'Documentary Shoot',
+    'Pre-wedding Portraits',
+    'Wedding films',
+    'Product photography',
+    'Portraits',
+    'Destination Weddings',
+    'Commercial Shoots',
+    'Interior Shoot',
+    'Portfolio Shoots',
+  ]
   const row = (
     <div className="flex shrink-0 items-center gap-12 pr-12">
       {words.map((w) => (
@@ -75,8 +85,10 @@ export function FeaturedStories() {
     'md:col-span-4 md:col-start-9 md:mt-64',
     'md:col-span-8 md:col-start-3',
     'md:col-span-5',
+    'md:col-span-5 md:col-start-8 md:mt-48',
+    'md:col-span-8 md:col-start-3',
   ]
-  const ratios = ['4 / 5', '3 / 4', '16 / 9', '1 / 1']
+  const ratios = ['4 / 5', '3 / 4', '16 / 9', '1 / 1', '3 / 4', '16 / 9']
   return (
     <section id="work" className="bg-bg2 py-[clamp(96px,12vw,180px)]">
       <div className="wrap">
@@ -97,7 +109,7 @@ export function FeaturedStories() {
         </div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-24 md:grid-cols-12">
           {stories.map((s, i) => (
-            <article key={s.slug} className={layout[i]}>
+            <article key={s.slug} className={layout[i % layout.length]}>
               <button
                 type="button"
                 onClick={() => openStory(s.slug)}
@@ -106,7 +118,12 @@ export function FeaturedStories() {
               >
                 <div className="overflow-hidden">
                   <div className="transition-transform duration-[1.4s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.04]">
-                    <Photo src={s.cover} alt={`${s.title}, ${s.kind}`} ratio={ratios[i]} cursor="View story" />
+                    <Photo
+                      src={s.cover}
+                      alt={`${s.title}, ${s.kind}`}
+                      ratio={ratios[i % ratios.length]}
+                      cursor="View story"
+                    />
                   </div>
                 </div>
                 <div className="mt-6 flex gap-4">
@@ -400,7 +417,11 @@ export function Testimonials() {
     return () => clearInterval(id)
   }, [i, paused])
   return (
-    <section id="reviews" className="overflow-hidden border-y border-line py-[clamp(96px,12vw,170px)]" aria-label="Google reviews">
+    <section
+      id="reviews"
+      className="overflow-hidden border-y border-line py-[clamp(96px,12vw,170px)]"
+      aria-label="Google reviews"
+    >
       <div className="wrap">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-8">
           <div>
@@ -529,7 +550,11 @@ export function Journal() {
           </button>
         </div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-12">
-          <button type="button" onClick={() => openJournal(lead.slug)} className="group block w-full text-left md:col-span-7">
+          <button
+            type="button"
+            onClick={() => openJournal(lead.slug)}
+            className="group block w-full text-left md:col-span-7"
+          >
             <div className="overflow-hidden">
               <div className="transition-transform duration-[1.4s] group-hover:scale-[1.04]">
                 <Photo src={lead.image} alt="" ratio="3 / 2" cursor="Read" />
@@ -541,7 +566,11 @@ export function Journal() {
           <div className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
             {rest.map((j, i) => (
               <Reveal key={j.title} delay={i * 0.1}>
-                <button type="button" onClick={() => openJournal(j.slug)} className="group grid w-full grid-cols-[110px_minmax(0,1fr)] items-start gap-5 text-left">
+                <button
+                  type="button"
+                  onClick={() => openJournal(j.slug)}
+                  className="group grid w-full grid-cols-[110px_minmax(0,1fr)] items-start gap-5 text-left"
+                >
                   <div className="overflow-hidden">
                     <img
                       src={sized(j.image, 'sm')}

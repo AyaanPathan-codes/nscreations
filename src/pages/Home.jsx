@@ -4,7 +4,9 @@ import { WhenNear } from '../components/ui'
 import { Films } from '../components/Films'
 // The enquiry form (and its validation libraries) loads separately.
 const Enquiry = lazy(() => import('../components/Enquiry'))
+import { BehindScenes } from '../components/BehindScenes'
 import { HeroGrid } from '../components/HeroGrid'
+import { Packages } from '../components/Packages'
 import { PortfolioIntro } from '../components/PortfolioIntro'
 import { VideoHero } from '../components/VideoHero'
 import {
@@ -51,7 +53,13 @@ export function Home() {
         <Services />
       </SafeSection>
       <SafeSection minHeight={200}>
+        <Packages />
+      </SafeSection>
+      <SafeSection minHeight={200}>
         <About />
+      </SafeSection>
+      <SafeSection minHeight={200}>
+        <BehindScenes />
       </SafeSection>
       <SafeSection minHeight={200}>
         <Testimonials />

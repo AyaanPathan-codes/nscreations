@@ -1,3 +1,4 @@
+import { isDate, isMobile } from '../src/lib/enquiry.js'
 /** Receives the website's enquiry form and sends it to the owner's email and Telegram. */
 const MAX_BODY = 20_000
 const TELEGRAM_MAX = 4096
@@ -22,17 +23,21 @@ export async function handleEnquiry(request, env, ctx) {
   const name = line('name', 120)
   const email = line('email', 254)
   const date = line('date', 20)
+  const phone = line('phone', 40)
   const location = line('location', 200)
-  if (name.length < 2 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) || !date || location.length < 2) return reply(400, false)
+  // UTC today, not tomorrow: it may already be tomorrow here while it is still today for the visitor.
+  const dateOk = isDate(date) && date >= new Date().toISOString().slice(0, 10)
+  if (name.length < 2 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) || !isMobile(phone) || !dateOk || location.length < 2) return reply(400, false)
 
   const rows = [
     ['Names', name],
     ['Email', email],
-    ['Phone', line('phone', 40) || '-'],
+    ['Phone', phone],
     ['Wedding date', date],
     ['Location', location],
     ['Celebration', line('type', 60) || '-'],
     ['Interested in', line('service', 100) || 'Not sure yet'],
+    ...(field('package', 1500) ? [['Package', field('package', 1500)]] : []),
     ['Message', field('message', MAX_BODY) || '-'],
   ]
   const title = `New wedding enquiry: ${name}`

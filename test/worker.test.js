@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import worker from '../worker/index.js'
 
+const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
 const enquiry = {
-  name: 'Asha & Ravi', email: 'asha@example.com', phone: '+91 90000 00000', date: '2027-02-14',
+  name: 'Asha & Ravi', email: 'asha@example.com', phone: '+91 90000 00000', date: day(60),
   location: 'Solapur', type: 'Wedding', service: 'Films', message: 'Two days <b>outdoors</b>', website: '',
 }
 const post = (body, headers = {}) =>
@@ -45,7 +46,16 @@ test('emails the owner, with Reply going to the customer', async (t) => {
   assert.equal(s.emails[0].to, 'owner@example.com')
   assert.equal(s.emails[0].from.email, 'enquiry@nscreations.in')
   assert.equal(s.emails[0].replyTo, 'asha@example.com')
-  for (const v of ['Asha & Ravi', '+91 90000 00000', '2027-02-14', 'Solapur', 'Films']) assert.ok(s.emails[0].text.includes(v), v)
+  for (const v of ['Asha & Ravi', '+91 90000 00000', enquiry.date, 'Solapur', 'Films']) assert.ok(s.emails[0].text.includes(v), v)
+})
+
+test('includes the chosen package only when there is one', async (t) => {
+  const s = setup(t)
+  await worker.fetch(post({ ...enquiry, package: 'Signature, 2 days\nAlbum x 1' }), s.env, s.ctx)
+  await worker.fetch(post(enquiry), s.env, s.ctx)
+  assert.ok(s.emails[0].text.includes('Package: Signature, 2 days\nAlbum x 1'))
+  assert.ok(s.telegrams[0].body.text.includes('Album x 1'))
+  assert.ok(!s.emails[1].text.includes('Package:'))
 })
 
 test('customer text cannot add HTML to the email', async (t) => {
@@ -119,7 +129,7 @@ test('gives up after 8 seconds when both services are stuck', async (t) => {
 
 test('rejects incomplete or invalid enquiries without sending', async (t) => {
   const s = setup(t)
-  for (const bad of [{ ...enquiry, name: '' }, { ...enquiry, email: 'nope' }, { ...enquiry, date: '' }, { ...enquiry, location: ' ' }, { ...enquiry, name: {} }, 'not json', 'null'])
+  for (const bad of [{ ...enquiry, name: '' }, { ...enquiry, email: 'nope' }, { ...enquiry, date: '' }, { ...enquiry, date: day(-2) }, { ...enquiry, phone: '' }, { ...enquiry, phone: '9000000000' }, { ...enquiry, location: ' ' }, { ...enquiry, name: {} }, 'not json', 'null'])
     assert.equal((await worker.fetch(post(bad), s.env, s.ctx)).status, 400, JSON.stringify(bad))
   assert.equal(s.emails.length + s.telegrams.length, 0)
 })
