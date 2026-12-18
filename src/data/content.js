@@ -456,7 +456,7 @@ export const packages = {
           price: 12000,
           team: [
             ['tp', 1, 1],
-            ['tv', 1, 2],
+            ['tv', 1, 1],
           ],
           gives: ['Raw photos', 'Edited traditional video (at least 30 min)', '15-page album (100 photos)'],
           covers: ['Birthday'],
