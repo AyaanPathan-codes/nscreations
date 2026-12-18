@@ -237,52 +237,295 @@ export const services = [
   },
 ]
 /**
- * Packages and the package builder. DEMO DATA: every price, item and package below is made up.
- * Replace them with the real ones, then set sample to false to remove the "sample prices" labels.
- * A ready package's price is always the sum of its items, so it matches the builder.
+ * Packages: copied from Nadeem's own quote cards (photos/packages, December 2026). Client names
+ * and invoice numbers on those cards are private and never go on the site.
+ * team: [role, people, days]. Roles are named in src/lib/packages.js.
+ * album: the package includes an album, so extra pages (pagePrice each) can be added.
  */
+const ADVANCE_70 = '70% advance to book, the rest after the event'
+const ADVANCE_80 = '80% advance to book'
+const TRAVEL = 'Travel and stay are charged extra'
+const KEPT = 'All photos and videos are kept for 6 months after the event'
+const RAW_AFTER = 'Raw photos and videos are shared after payment'
 export const packages = {
-  sample: true,
-  maxDays: 7,
-  groups: ['Team', 'Films and shoots', 'Albums and prints'],
-  // perDay: charged for each day of coverage. max: the most a visitor can add.
-  items: [
-    { id: 'candid', group: 'Team', name: 'Candid photographer', price: 15000, perDay: true, max: 4 },
-    { id: 'traditional', group: 'Team', name: 'Traditional photographer', price: 10000, perDay: true, max: 4 },
-    { id: 'cinema', group: 'Team', name: 'Cinematographer', price: 18000, perDay: true, max: 4 },
-    { id: 'drone', group: 'Team', name: 'Drone', price: 8000, perDay: true, max: 2 },
-    { id: 'prewedding', group: 'Films and shoots', name: 'Pre-wedding shoot', price: 20000, max: 2 },
-    { id: 'highlight', group: 'Films and shoots', name: 'Cinematic highlight film', price: 25000, max: 2 },
-    { id: 'fullfilm', group: 'Films and shoots', name: 'Full wedding film', price: 15000, max: 1 },
-    { id: 'reel', group: 'Films and shoots', name: 'Instagram reel', price: 3000, max: 10 },
-    { id: 'album', group: 'Albums and prints', name: 'Premium album', price: 12000, max: 5 },
-    { id: 'mini', group: 'Albums and prints', name: 'Mini album for parents', price: 5000, max: 5 },
-    { id: 'frame', group: 'Albums and prints', name: 'Framed print', price: 2500, max: 10 },
+  // Extras a visitor can ask for in the builder. No price is shown: Nadeem quotes them.
+  extras: [
+    { id: 'candid', name: 'Extra candid photographer (per day)' },
+    { id: 'cinema', name: 'Extra cinematographer (per day)' },
+    { id: 'drone', name: 'Drone (per day)' },
+    { id: 'day', name: 'Extra day of coverage' },
+    { id: 'reel', name: 'Instagram reel' },
   ],
-  ready: [
-    { name: 'Essential', line: 'The main day, covered well.', days: 1, qty: { candid: 1, traditional: 1, album: 1 } },
+  occasions: [
     {
-      name: 'Signature',
-      line: 'Photographs and a film, across two days.',
-      days: 2,
-      qty: { candid: 1, traditional: 1, cinema: 1, highlight: 1, reel: 2, album: 1 },
+      id: 'wedding',
+      name: 'Wedding',
+      pagePrice: 700,
+      terms: [
+        TRAVEL,
+        'Extra album pages: ₹700 a page',
+        KEPT,
+        ADVANCE_70,
+        'A housewarming (Griha Pravesh) shoot is charged separately',
+        'A surprise gift from NS Creations',
+      ],
+      tiers: [
+        {
+          name: 'Bronze',
+          price: 36000,
+          album: true,
+          team: [
+            ['tp', 1, 2],
+            ['tv', 1, 2],
+          ],
+          gives: ['30-page album, matt finish', '1 edited traditional video'],
+          covers: ['2 haldi', 'Wedding'],
+        },
+        {
+          name: 'Silver',
+          price: 56000,
+          album: true,
+          team: [
+            ['tp', 1, 2],
+            ['tv', 1, 2],
+            ['candid', 1, 2],
+          ],
+          gives: ['30-page album, matt finish', '1 edited traditional video', 'Candid photos (raw)'],
+          covers: ['Haldi', 'Wedding', 'Reception'],
+        },
+        {
+          name: 'Platinum',
+          price: 85000,
+          album: true,
+          team: [
+            ['tp', 1, 2],
+            ['tv', 1, 2],
+            ['candid', 1, 2],
+            ['cinema', 1, 2],
+          ],
+          gives: [
+            '30-page album, matt finish',
+            '1 edited traditional video',
+            'Candid photos (raw)',
+            'Cinematic teaser',
+            'Cinematic highlight film (up to 6 min)',
+          ],
+          covers: ['2 haldi', 'Sangeet', 'Wedding'],
+        },
+      ],
     },
     {
-      name: 'Grand',
-      line: 'Every function, from the air and on the ground.',
-      days: 3,
-      qty: {
-        candid: 2,
-        traditional: 1,
-        cinema: 2,
-        drone: 1,
-        prewedding: 1,
-        highlight: 1,
-        fullfilm: 1,
-        reel: 4,
-        album: 2,
-        mini: 2,
-      },
+      id: 'engagement',
+      name: 'Engagement',
+      pagePrice: 700,
+      terms: [TRAVEL, KEPT, ADVANCE_70, 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          name: 'Gold',
+          price: 27000,
+          album: true,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 1],
+          ],
+          gives: ['20-page album', 'Traditional video (depending on the event)'],
+        },
+        {
+          name: 'Platinum',
+          price: 42000,
+          album: true,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 1],
+            ['candid', 1, 1],
+            ['cinema', 1, 1],
+          ],
+          gives: [
+            '20-page album',
+            'Traditional video (depending on the event)',
+            'Cinematic teaser (1 min)',
+            'Cinematic highlight film (up to 6 min)',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'prewedding',
+      name: 'Pre-wedding',
+      pagePrice: 700,
+      terms: [
+        TRAVEL,
+        'Extra album pages: ₹700 a page',
+        KEPT,
+        '70% advance to book',
+        'A surprise gift from NS Creations',
+      ],
+      tiers: [
+        {
+          price: 75000,
+          album: true,
+          team: [
+            ['cinema', 1, 2],
+            ['candid', 1, 2],
+            ['drone', 1, 2],
+          ],
+          gives: [
+            '15-page album, matt finish',
+            'Candid photos (raw)',
+            'Cinematic teaser (1 min)',
+            'Cinematic highlight film (2 songs)',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'couple-trip',
+      name: 'Couple trip shoot',
+      terms: [TRAVEL, RAW_AFTER, KEPT, '70% advance to book', 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          price: 20000,
+          team: [
+            ['cinema', 1, 1],
+            ['candid', 1, 1],
+          ],
+          gives: [
+            'Candid photos (raw)',
+            'Cinematic teaser (1 min)',
+            'Cinematic highlight film (4 to 6 min)',
+            '5 reels',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'haldi',
+      name: 'Haldi',
+      terms: [TRAVEL, KEPT, ADVANCE_70],
+      tiers: [
+        {
+          name: 'Bronze',
+          price: 11000,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 1],
+          ],
+          gives: ['Photos (soft copy)', 'Edited traditional video'],
+          covers: ['Haldi', 'Bangle ceremony'],
+        },
+      ],
+    },
+    {
+      id: 'baby-shower',
+      name: 'Baby shower',
+      terms: [TRAVEL, KEPT, '70% advance to book', 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          price: 11000,
+          team: [
+            ['tp', 1, 1],
+            ['candid', 1, 1],
+          ],
+          gives: ['Photos (soft copy)', '1 invitation photo'],
+        },
+      ],
+    },
+    {
+      id: 'naming',
+      name: 'Naming ceremony',
+      terms: [TRAVEL, KEPT, '70% advance to book', 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          price: 26000,
+          team: [
+            ['tp', 1, 1],
+            ['candid', 1, 1],
+            ['cinema', 1, 1],
+          ],
+          gives: ['Edited cinematic video', 'Photos (soft copy)', '2 reels'],
+        },
+      ],
+    },
+    {
+      id: 'birthday',
+      name: 'Baby’s 1st birthday',
+      terms: [TRAVEL, RAW_AFTER, KEPT, ADVANCE_80, 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          name: 'Bronze',
+          price: 12000,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 2],
+          ],
+          gives: ['Raw photos', 'Edited traditional video (at least 30 min)', '15-page album (100 photos)'],
+          covers: ['Birthday'],
+        },
+        {
+          name: 'Silver',
+          price: 18000,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 1],
+            ['candid', 1, 1],
+          ],
+          gives: ['Raw photos', 'Edited traditional video (at least 30 min)', '15-page album (100 photos)'],
+          covers: ['Birthday'],
+        },
+      ],
+    },
+    {
+      id: 'home-ceremony',
+      name: 'Home ceremony',
+      terms: [TRAVEL, RAW_AFTER, KEPT, ADVANCE_80, 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          name: 'Bronze',
+          price: 17000,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 2],
+          ],
+          gives: ['Raw photos', 'Edited traditional video (at least 30 min)', '15-page album (100 photos)'],
+          covers: ['Vastu Shanti pooja'],
+        },
+      ],
+    },
+    {
+      id: 'corporate',
+      name: 'Corporate event',
+      terms: [
+        TRAVEL,
+        'Raw photos and videos are shared after full payment',
+        'All photos and videos are kept for 6 months after the event',
+        '70% advance to book',
+        'A surprise gift from NS Creations',
+      ],
+      tiers: [
+        {
+          price: 15000,
+          team: [
+            ['tp', 1, 1],
+            ['tv', 1, 1],
+          ],
+          gives: ['Raw photos', 'Raw traditional videos'],
+        },
+      ],
+    },
+    {
+      id: 'interior',
+      name: 'Interior photography',
+      terms: [TRAVEL, RAW_AFTER, KEPT, '70% advance to book', 'A surprise gift from NS Creations'],
+      tiers: [
+        {
+          price: 9000,
+          team: [
+            ['cinema', 1, 1],
+            ['candid', 1, 1],
+          ],
+          gives: ['Raw photos and video', 'Priority video coverage'],
+        },
+      ],
     },
   ],
 }

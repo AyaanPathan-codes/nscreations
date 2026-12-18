@@ -1,37 +1,68 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { inr, quote, quoteText } from '../src/lib/packages.js'
+import { inr, packageQuote, quoteText, teamLine } from '../src/lib/packages.js'
 
-const items = [
-  { id: 'photo', name: 'Photographer', price: 15000, perDay: true },
-  { id: 'album', name: 'Album', price: 12000 },
-  { id: 'drone', name: 'Drone', price: 8000, perDay: true },
-]
-const ready = [{ name: 'Essential', days: 2, qty: { photo: 1, album: 1 } }]
+const wedding = {
+  id: 'wedding',
+  name: 'Wedding',
+  pagePrice: 700,
+  tiers: [
+    {
+      name: 'Silver',
+      price: 56000,
+      team: [['tp', 1, 2], ['candid', 1, 2]],
+      gives: ['30-page album'],
+      covers: ['Haldi', 'Wedding'],
+      album: true,
+    },
+  ],
+}
+const single = { id: 'interior', name: 'Interior photography', tiers: [{ price: 9000, team: [['cinema', 1, 1]], gives: ['Raw images'] }] }
+const extras = [{ id: 'drone', name: 'Drone' }]
 
-test('per-day items multiply by days, one-time items do not', () => {
-  const q = quote(items, ready, { photo: 2, album: 1 }, 3)
-  assert.deepEqual(q.lines.map((l) => [l.name, l.qty, l.amount]), [['Photographer', 2, 90000], ['Album', 1, 12000]])
-  assert.equal(q.total, 102000)
+test('a package as it is: its own price and name, nothing on request', () => {
+  const q = packageQuote(wedding, 0)
+  assert.equal(q.name, 'Wedding · Silver')
+  assert.equal(q.total, 56000)
+  assert.equal(q.custom, false)
+  assert.equal(q.onRequest, false)
 })
 
-test('keeps the package name until something is changed', () => {
-  assert.equal(quote(items, ready, { photo: 1, album: 1, drone: 0 }, 2).name, 'Essential')
-  assert.equal(quote(items, ready, { photo: 1, album: 1, drone: 1 }, 2).name, 'Custom package')
-  assert.equal(quote(items, ready, { photo: 1, album: 1 }, 1).name, 'Custom package')
+test('extra album pages are charged at the card price', () => {
+  const q = packageQuote(wedding, 0, { pages: 10 })
+  assert.equal(q.total, 63000)
+  assert.equal(q.custom, true)
+  assert.equal(q.name, 'Custom, based on Wedding · Silver')
 })
 
-test('nothing selected is zero', () => {
-  assert.deepEqual(quote(items, ready, {}, 1).lines, [])
-  assert.equal(quote(items, ready, {}, 1).total, 0)
+test('extras have no made-up price: they are marked on request', () => {
+  const q = packageQuote(wedding, 0, { extras: { drone: 1 } }, extras)
+  assert.equal(q.total, 56000)
+  assert.equal(q.onRequest, true)
+  assert.deepEqual(q.extraLines, [{ id: 'drone', name: 'Drone', qty: 1 }])
+})
+
+test('album pages are ignored for packages without an album', () => {
+  assert.equal(packageQuote(single, 0, { pages: 5 }).total, 9000)
+  assert.equal(packageQuote(single, 0).name, 'Interior photography')
+})
+
+test('team lines read naturally', () => {
+  assert.equal(teamLine(['tp', 1, 2]), 'Traditional photographer · 2 days')
+  assert.equal(teamLine(['candid', 2, 1]), '2 × Candid photographer · 1 day')
 })
 
 test('prices use Indian commas', () => {
   assert.equal(inr(125000), '₹1,25,000')
 })
 
-test('message lists every item and the total, and says when prices are samples', () => {
-  const q = quote(items, ready, { photo: 1, album: 1 }, 2)
-  assert.equal(quoteText(q), 'Essential, 2 days\n- Photographer x 1 (2 days): ₹30,000\n- Album x 1: ₹12,000\nEstimate: ₹42,000')
-  assert.match(quoteText(q, true), /Estimate: ₹42,000 \(sample prices\)$/)
+test('message has the package, team, what you get, extras and the estimate', () => {
+  const t = quoteText(packageQuote(wedding, 0, { pages: 10, extras: { drone: 1 } }, extras))
+  assert.match(t, /^Custom, based on Wedding · Silver\n/)
+  assert.ok(t.includes('Team: Traditional photographer · 2 days; Candid photographer · 2 days'))
+  assert.ok(t.includes('You get: 30-page album'))
+  assert.ok(t.includes('Covers: Haldi, Wedding'))
+  assert.ok(t.includes('- Extra album pages x 10: ₹7,000'))
+  assert.ok(t.includes('- Drone x 1: price on request'))
+  assert.ok(t.endsWith('Estimate: ₹63,000 + extras on request'))
 })
